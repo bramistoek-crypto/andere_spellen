@@ -1,0 +1,3110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Game Arcade</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .game-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .game-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        .game-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .game-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .game-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: none;
+        }
+        .game-area.active {
+            display: block;
+        }
+        .back-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+        .back-btn:hover {
+            background: #764ba2;
+        }
+        .game-title {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        /* Tic Tac Toe */
+        .ttt-board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 5px;
+            margin: 20px auto;
+            width: fit-content;
+        }
+        .ttt-cell {
+            width: 100px;
+            height: 100px;
+            background: #f0f0f0;
+            border: none;
+            font-size: 2.5rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        .ttt-cell:hover {
+            background: #e0e0e0;
+        }
+        .ttt-status {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        /* Snake Game */
+        #snake-canvas {
+            border: 3px solid #667eea;
+            border-radius: 8px;
+            display: block;
+            margin: 20px auto;
+            background: #f0f0f0;
+        }
+        .snake-controls {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .snake-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .snake-score {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        /* Memory Game */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 80px);
+            gap: 10px;
+            margin: 20px auto;
+            width: fit-content;
+        }
+        .memory-card {
+            width: 80px;
+            height: 80px;
+            background: #667eea;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 2rem;
+            color: white;
+            transition: transform 0.3s;
+        }
+        .memory-card:hover {
+            transform: scale(1.05);
+        }
+        .memory-card.flipped {
+            background: white;
+            border: 3px solid #667eea;
+            color: #333;
+        }
+        .memory-card.matched {
+            background: #4caf50;
+            border: none;
+        }
+        .memory-status {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        /* Rock Paper Scissors */
+        .rps-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .rps-btn {
+            width: 100px;
+            height: 100px;
+            font-size: 3rem;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            background: #f0f0f0;
+            transition: transform 0.3s, background 0.3s;
+        }
+        .rps-btn:hover {
+            transform: scale(1.1);
+            background: #e0e0e0;
+        }
+        .rps-result {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            color: #333;
+        }
+        .rps-score {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #666;
+        }
+        
+        /* Number Guessing */
+        .guess-container {
+            text-align: center;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .guess-input {
+            width: 150px;
+            padding: 12px;
+            font-size: 1.2rem;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            margin: 15px;
+            text-align: center;
+        }
+        .guess-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .guess-btn:hover {
+            background: #764ba2;
+        }
+        .guess-result {
+            font-size: 1.3rem;
+            margin: 20px 0;
+            color: #333;
+        }
+        .guess-attempts {
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        /* Whack a Mole */
+        .whack-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 10px;
+            margin: 20px auto;
+            width: fit-content;
+        }
+        .whack-hole {
+            width: 100px;
+            height: 100px;
+            background: #8B4513;
+            border-radius: 50%;
+            border: 4px solid #654321;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .whack-mole {
+            width: 80px;
+            height: 80px;
+            background: #D2691E;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: bottom 0.1s;
+        }
+        .whack-mole.up {
+            bottom: 10px;
+        }
+        .whack-score {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .whack-controls {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        /* Breakout */
+        #breakout-canvas {
+            border: 3px solid #667eea;
+            border-radius: 8px;
+            display: block;
+            margin: 20px auto;
+            background: #f0f0f0;
+        }
+        
+        /* Pong */
+        #pong-canvas {
+            border: 3px solid #667eea;
+            border-radius: 8px;
+            display: block;
+            margin: 20px auto;
+            background: #f0f0f0;
+        }
+        
+        /* Hangman */
+        .hangman-word {
+            font-size: 2rem;
+            letter-spacing: 0.5rem;
+            text-align: center;
+            margin: 20px 0;
+            color: #333;
+        }
+        .hangman-display {
+            font-size: 3rem;
+            text-align: center;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+        .hangman-letters {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+        .hangman-letter {
+            width: 40px;
+            height: 40px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .hangman-letter:hover {
+            background: #764ba2;
+        }
+        .hangman-letter.used {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* Typing Test */
+        .typing-text {
+            font-size: 1.3rem;
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+        .typing-input {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            margin: 10px auto;
+            display: block;
+        }
+        .typing-stats {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.1rem;
+            color: #333;
+        }
+        
+        /* Color Match */
+        .color-box {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .color-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .color-btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+        }
+        
+        /* Reaction Time */
+        .reaction-box {
+            width: 300px;
+            height: 200px;
+            margin: 20px auto;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: #ff4444;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .reaction-box.green {
+            background: #4caf50;
+        }
+        .reaction-box.blue {
+            background: #2196f3;
+        }
+        .reaction-result {
+            text-align: center;
+            font-size: 1.3rem;
+            margin: 15px 0;
+            color: #333;
+        }
+        
+        /* Click Speed */
+        .click-area {
+            width: 250px;
+            height: 250px;
+            margin: 20px auto;
+            border-radius: 15px;
+            background: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s;
+        }
+        .click-area:active {
+            transform: scale(0.95);
+        }
+        .click-stats {
+            text-align: center;
+            font-size: 1.2rem;
+            margin: 15px 0;
+            color: #333;
+        }
+        
+        /* 2048 */
+        .grid-2048 {
+            display: grid;
+            grid-template-columns: repeat(4, 80px);
+            gap: 8px;
+            margin: 20px auto;
+            width: fit-content;
+            background: #bbada0;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .cell-2048 {
+            width: 80px;
+            height: 80px;
+            background: rgba(238, 228, 218, 0.35);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #776e65;
+        }
+        .cell-2048[data-val="2"] { background: #eee4da; }
+        .cell-2048[data-val="4"] { background: #ede0c8; }
+        .cell-2048[data-val="8"] { background: #f2b179; color: white; }
+        .cell-2048[data-val="16"] { background: #f59563; color: white; }
+        .cell-2048[data-val="32"] { background: #f67c5f; color: white; }
+        .cell-2048[data-val="64"] { background: #f65e3b; color: white; }
+        .cell-2048[data-val="128"] { background: #edcf72; color: white; }
+        .cell-2048[data-val="256"] { background: #edcc61; color: white; }
+        .cell-2048[data-val="512"] { background: #edc850; color: white; }
+        .cell-2048[data-val="1024"] { background: #edc53f; color: white; font-size: 1.5rem; }
+        .cell-2048[data-val="2048"] { background: #edc22e; color: white; font-size: 1.5rem; }
+        
+        /* Minesweeper */
+        .minesweeper-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 35px);
+            gap: 2px;
+            margin: 20px auto;
+            width: fit-content;
+        }
+        .mine-cell {
+            width: 35px;
+            height: 35px;
+            background: #c0c0c0;
+            border: 2px outset #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .mine-cell.revealed {
+            background: #d0d0d0;
+            border: 1px solid #999;
+        }
+        .mine-cell.mine {
+            background: #ff0000;
+        }
+        .mine-cell.flagged::after {
+            content: '🚩';
+        }
+        
+        /* Word Scramble */
+        .scramble-word {
+            font-size: 2.5rem;
+            text-align: center;
+            margin: 20px 0;
+            color: #333;
+            letter-spacing: 0.3rem;
+        }
+        .scramble-input {
+            width: 200px;
+            padding: 12px;
+            font-size: 1.2rem;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            text-align: center;
+            margin: 10px;
+        }
+        .scramble-result {
+            text-align: center;
+            font-size: 1.3rem;
+            margin: 15px 0;
+            color: #333;
+        }
+        .scramble-score {
+            text-align: center;
+            color: #666;
+        }
+        
+        /* Math Quiz */
+        .math-question {
+            font-size: 2.5rem;
+            text-align: center;
+            margin: 20px 0;
+            color: #333;
+        }
+        .math-input {
+            width: 150px;
+            padding: 12px;
+            font-size: 1.5rem;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            text-align: center;
+            margin: 10px;
+        }
+        .math-stats {
+            text-align: center;
+            font-size: 1.2rem;
+            margin: 15px 0;
+            color: #333;
+        }
+        
+        /* Simon Says */
+        .simon-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 120px);
+            gap: 10px;
+            margin: 20px auto;
+            width: fit-content;
+        }
+        .simon-btn {
+            width: 120px;
+            height: 120px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .simon-btn:hover {
+            opacity: 0.8;
+        }
+        .simon-btn.active {
+            opacity: 1;
+            box-shadow: 0 0 20px currentColor;
+        }
+        .simon-red { background: #ff0000; }
+        .simon-blue { background: #0000ff; }
+        .simon-green { background: #00ff00; }
+        .simon-yellow { background: #ffff00; }
+        .simon-status {
+            text-align: center;
+            font-size: 1.3rem;
+            margin: 15px 0;
+            color: #333;
+        }
+        
+        /* Generic Quiz Game */
+        .quiz-question {
+            font-size: 1.5rem;
+            text-align: center;
+            margin: 20px 0;
+            color: #333;
+        }
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+        .quiz-option {
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .quiz-option:hover {
+            background: #764ba2;
+        }
+        .quiz-option.correct {
+            background: #4caf50;
+        }
+        .quiz-option.wrong {
+            background: #f44336;
+        }
+        .quiz-stats {
+            text-align: center;
+            font-size: 1.2rem;
+            margin: 15px 0;
+            color: #333;
+        }
+        
+        /* Word Puzzle Game */
+        .word-puzzle-grid {
+            display: grid;
+            gap: 5px;
+            margin: 20px auto;
+            width: fit-content;
+        }
+        .word-puzzle-cell {
+            width: 40px;
+            height: 40px;
+            background: #f0f0f0;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .word-puzzle-cell.filled {
+            background: #667eea;
+            color: white;
+        }
+        
+        /* Card Game */
+        .card-hand {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .playing-card {
+            width: 70px;
+            height: 100px;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .playing-card:hover {
+            transform: translateY(-10px);
+        }
+        .playing-card.red {
+            color: #f44336;
+        }
+        .playing-card.black {
+            color: #333;
+        }
+        
+        /* Pattern Memory */
+        .pattern-grid {
+            display: grid;
+            gap: 5px;
+            margin: 20px auto;
+            width: fit-content;
+        }
+        .pattern-cell {
+            width: 50px;
+            height: 50px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .pattern-cell.active {
+            background: #667eea;
+        }
+        
+        /* Number Sequence */
+        .sequence-display {
+            font-size: 2rem;
+            text-align: center;
+            margin: 20px 0;
+            color: #333;
+            letter-spacing: 0.5rem;
+        }
+        
+        /* Quick Math */
+        .quick-math-problem {
+            font-size: 3rem;
+            text-align: center;
+            margin: 20px 0;
+            color: #333;
+        }
+        
+        /* Target Click */
+        .target-area {
+            width: 100%;
+            height: 400px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .target-circle {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            background: #f44336;
+            border: 3px solid #c62828;
+        }
+        
+        /* Chase Game */
+        #chase-canvas {
+            border: 3px solid #667eea;
+            border-radius: 8px;
+            display: block;
+            margin: 20px auto;
+            background: #f0f0f0;
+        }
+        
+        /* Falling Objects */
+        #falling-canvas {
+            border: 3px solid #667eea;
+            border-radius: 8px;
+            display: block;
+            margin: 20px auto;
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Multi-Game Arcade 🎮!please note this game is still being improved! for more games press "Show 1000+ More Games"</h1>
+        
+        <div class="game-menu" id="gameMenu">
+            <div class="game-card" onclick="showGame('tictactoe')">
+                <h3>❌⭕ Tic Tac Toe</h3>
+                <p>Classic 3x3 game</p>
+            </div>
+            <div class="game-card" onclick="showGame('snake')">
+                <h3>🐍 Snake</h3>
+                <p>Eat and grow!</p>
+            </div>
+            <div class="game-card" onclick="showGame('memory')">
+                <h3>🧠 Memory Game</h3>
+                <p>Match the pairs</p>
+            </div>
+            <div class="game-card" onclick="showGame('rps')">
+                <h3>✊✋✌️ Rock Paper Scissors</h3>
+                <p>Beat the computer</p>
+            </div>
+            <div class="game-card" onclick="showGame('guess')">
+                <h3>🔢 Number Guess</h3>
+                <p>Guess 1-100</p>
+            </div>
+            <div class="game-card" onclick="showGame('whack')">
+                <h3>🔨 Whack a Mole</h3>
+                <p>Test your reflexes</p>
+            </div>
+            <div class="game-card" onclick="showGame('breakout')">
+                <h3>🧱 Breakout</h3>
+                <p>Break the bricks!</p>
+            </div>
+            <div class="game-card" onclick="showGame('pong')">
+                <h3>🏓 Pong</h3>
+                <p>Classic paddle game</p>
+            </div>
+            <div class="game-card" onclick="showGame('hangman')">
+                <h3>🎯 Hangman</h3>
+                <p>Guess the word</p>
+            </div>
+            <div class="game-card" onclick="showGame('typing')">
+                <h3>⌨️ Typing Test</h3>
+                <p>Test your speed</p>
+            </div>
+            <div class="game-card" onclick="showGame('colormatch')">
+                <h3>🎨 Color Match</h3>
+                <p>Match the color!</p>
+            </div>
+            <div class="game-card" onclick="showGame('reaction')">
+                <h3>⚡ Reaction Time</h3>
+                <p>How fast are you?</p>
+            </div>
+            <div class="game-card" onclick="showGame('clickspeed')">
+                <h3>🖱️ Click Speed</h3>
+                <p>Click fast!</p>
+            </div>
+            <div class="game-card" onclick="showGame('2048')">
+                <h3>🔢 2048</h3>
+                <p>Combine numbers</p>
+            </div>
+            <div class="game-card" onclick="showGame('minesweeper')">
+                <h3>💣 Minesweeper</h3>
+                <p>Avoid the mines!</p>
+            </div>
+            <div class="game-card" onclick="showGame('scramble')">
+                <h3>🔤 Word Scramble</h3>
+                <p>Unscramble words</p>
+            </div>
+            <div class="game-card" onclick="showGame('mathquiz')">
+                <h3>➕ Math Quiz</h3>
+                <p>Solve equations</p>
+            </div>
+            <div class="game-card" onclick="showGame('simon')">
+                <h3>🔵 Simon Says</h3>
+                <p>Memory sequence</p>
+            </div>
+        </div>
+        
+        <div id="generated-games-menu" class="game-menu" style="display: none;"></div>
+        <div style="text-align: center; margin: 30px 0;">
+            <button class="snake-btn" onclick="showMoreGames()">Show 1000+ More Games</button>
+        </div>
+        
+        <!-- Tic Tac Toe -->
+        <div class="game-area" id="tictactoe">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">❌⭕ Tic Tac Toe</h2>
+            <div class="ttt-status" id="ttt-status">Player X's turn</div>
+            <div class="ttt-board" id="ttt-board"></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="resetTTT()">New Game</button>
+            </div>
+        </div>
+        
+        <!-- Snake Game -->
+        <div class="game-area" id="snake">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🐍 Snake Game</h2>
+            <div class="snake-score">Score: <span id="snake-score">0</span></div>
+            <canvas id="snake-canvas" width="400" height="400"></canvas>
+            <div class="snake-controls">
+                <button class="snake-btn" onclick="startSnake()">Start Game</button>
+                <p style="margin-top: 10px; color: #666;">Use arrow keys to move</p>
+            </div>
+        </div>
+        
+        <!-- Memory Game -->
+        <div class="game-area" id="memory">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🧠 Memory Game</h2>
+            <div class="memory-status">Moves: <span id="memory-moves">0</span></div>
+            <div class="memory-grid" id="memory-grid"></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="resetMemory()">New Game</button>
+            </div>
+        </div>
+        
+        <!-- Rock Paper Scissors -->
+        <div class="game-area" id="rps">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">✊✋✌️ Rock Paper Scissors</h2>
+            <div class="rps-score">Wins: <span id="rps-wins">0</span> | Losses: <span id="rps-losses">0</span> | Ties: <span id="rps-ties">0</span></div>
+            <div class="rps-buttons">
+                <button class="rps-btn" onclick="playRPS('rock')">✊</button>
+                <button class="rps-btn" onclick="playRPS('paper')">✋</button>
+                <button class="rps-btn" onclick="playRPS('scissors')">✌️</button>
+            </div>
+            <div class="rps-result" id="rps-result">Choose your move!</div>
+        </div>
+        
+        <!-- Number Guessing -->
+        <div class="game-area" id="guess">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🔢 Number Guessing Game</h2>
+            <div class="guess-container">
+                <p>I'm thinking of a number between 1 and 100</p>
+                <input type="number" class="guess-input" id="guess-input" min="1" max="100">
+                <br>
+                <button class="guess-btn" onclick="makeGuess()">Guess!</button>
+                <div class="guess-result" id="guess-result"></div>
+                <div class="guess-attempts">Attempts: <span id="guess-attempts">0</span></div>
+                <button class="snake-btn" style="margin-top: 15px;" onclick="resetGuess()">New Game</button>
+            </div>
+        </div>
+        
+        <!-- Whack a Mole -->
+        <div class="game-area" id="whack">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🔨 Whack a Mole</h2>
+            <div class="whack-score">Score: <span id="whack-score">0</span></div>
+            <div class="whack-grid" id="whack-grid"></div>
+            <div class="whack-controls">
+                <button class="snake-btn" onclick="startWhack()">Start Game</button>
+                <p style="margin-top: 10px; color: #666;">Click the moles before they hide!</p>
+            </div>
+        </div>
+        
+        <!-- Breakout -->
+        <div class="game-area" id="breakout">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🧱 Breakout</h2>
+            <div class="snake-score">Score: <span id="breakout-score">0</span></div>
+            <canvas id="breakout-canvas" width="480" height="400"></canvas>
+            <div class="snake-controls">
+                <button class="snake-btn" onclick="startBreakout()">Start Game</button>
+                <p style="margin-top: 10px; color: #666;">Use left/right arrow keys or mouse to move paddle</p>
+            </div>
+        </div>
+        
+        <!-- Pong -->
+        <div class="game-area" id="pong">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🏓 Pong</h2>
+            <div class="snake-score">Player: <span id="pong-player">0</span> | Computer: <span id="pong-computer">0</span></div>
+            <canvas id="pong-canvas" width="600" height="400"></canvas>
+            <div class="snake-controls">
+                <button class="snake-btn" onclick="startPong()">Start Game</button>
+                <p style="margin-top: 10px; color: #666;">Use up/down arrow keys to move paddle</p>
+            </div>
+        </div>
+        
+        <!-- Hangman -->
+        <div class="game-area" id="hangman">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🎯 Hangman</h2>
+            <div class="hangman-display" id="hangman-display"></div>
+            <div class="hangman-word" id="hangman-word"></div>
+            <div class="hangman-letters" id="hangman-letters"></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="resetHangman()">New Word</button>
+            </div>
+        </div>
+        
+        <!-- Typing Test -->
+        <div class="game-area" id="typing">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">⌨️ Typing Test</h2>
+            <div class="typing-text" id="typing-text"></div>
+            <input type="text" class="typing-input" id="typing-input" placeholder="Type here..." autocomplete="off">
+            <div class="typing-stats" id="typing-stats">Press Start to begin</div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="startTyping()">Start</button>
+            </div>
+        </div>
+        
+        <!-- Color Match -->
+        <div class="game-area" id="colormatch">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🎨 Color Match</h2>
+            <div class="color-box" id="color-box"></div>
+            <div class="color-buttons" id="color-buttons"></div>
+            <div class="snake-score">Score: <span id="color-score">0</span></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="startColorMatch()">Start Game</button>
+            </div>
+        </div>
+        
+        <!-- Reaction Time -->
+        <div class="game-area" id="reaction">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">⚡ Reaction Time</h2>
+            <div class="reaction-box" id="reaction-box" onclick="handleReactionClick()">Click to Start</div>
+            <div class="reaction-result" id="reaction-result"></div>
+        </div>
+        
+        <!-- Click Speed -->
+        <div class="game-area" id="clickspeed">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🖱️ Click Speed Test</h2>
+            <div class="click-area" id="click-area" onclick="handleClick()">CLICK!</div>
+            <div class="click-stats">Clicks: <span id="click-count">0</span> | Time: <span id="click-time">10</span>s</div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="startClickSpeed()">Start</button>
+            </div>
+        </div>
+        
+        <!-- 2048 -->
+        <div class="game-area" id="2048">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🔢 2048</h2>
+            <div class="snake-score">Score: <span id="score2048">0</span></div>
+            <div class="grid-2048" id="grid2048"></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="init2048()">New Game</button>
+                <p style="margin-top: 10px; color: #666;">Use arrow keys to move tiles</p>
+            </div>
+        </div>
+        
+        <!-- Minesweeper -->
+        <div class="game-area" id="minesweeper">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">💣 Minesweeper</h2>
+            <div class="minesweeper-grid" id="minesweeper-grid"></div>
+            <div style="text-align: center; margin-top: 15px;">
+                <button class="snake-btn" onclick="initMinesweeper()">New Game</button>
+                <p style="margin-top: 10px; color: #666;">Left click to reveal, Right click to flag</p>
+            </div>
+        </div>
+        
+        <!-- Word Scramble -->
+        <div class="game-area" id="scramble">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🔤 Word Scramble</h2>
+            <div class="scramble-word" id="scramble-word"></div>
+            <div style="text-align: center;">
+                <input type="text" class="scramble-input" id="scramble-input" placeholder="Your answer">
+                <button class="guess-btn" onclick="checkScramble()">Submit</button>
+            </div>
+            <div class="scramble-result" id="scramble-result"></div>
+            <div class="scramble-score">Score: <span id="scramble-score">0</span></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="newScramble()">New Word</button>
+            </div>
+        </div>
+        
+        <!-- Math Quiz -->
+        <div class="game-area" id="mathquiz">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">➕ Math Quiz</h2>
+            <div class="math-question" id="math-question"></div>
+            <div style="text-align: center;">
+                <input type="number" class="math-input" id="math-input" placeholder="?">
+                <button class="guess-btn" onclick="checkMath()">Submit</button>
+            </div>
+            <div class="math-stats">Score: <span id="math-score">0</span> | Streak: <span id="math-streak">0</span></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="newMathQuestion()">Next Question</button>
+            </div>
+        </div>
+        
+        <!-- Simon Says -->
+        <div class="game-area" id="simon">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">🔵 Simon Says</h2>
+            <div class="simon-status">Round: <span id="simon-round">1</span></div>
+            <div class="simon-grid">
+                <button class="simon-btn simon-red" onclick="simonClick(0)"></button>
+                <button class="simon-btn simon-blue" onclick="simonClick(1)"></button>
+                <button class="simon-btn simon-green" onclick="simonClick(2)"></button>
+                <button class="simon-btn simon-yellow" onclick="simonClick(3)"></button>
+            </div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="startSimon()">Start Game</button>
+            </div>
+        </div>
+        
+        <!-- Generic Quiz Game -->
+        <div class="game-area" id="generic-quiz">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title" id="quiz-title">Quiz</h2>
+            <div class="quiz-stats">Question: <span id="quiz-question-num">1</span>/<span id="quiz-total">10</span> | Score: <span id="quiz-score">0</span></div>
+            <div class="quiz-question" id="quiz-question"></div>
+            <div class="quiz-options" id="quiz-options"></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="nextQuizQuestion()">Next Question</button>
+            </div>
+        </div>
+        
+        <!-- Word Puzzle Game -->
+        <div class="game-area" id="word-puzzle">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title" id="word-puzzle-title">Word Puzzle</h2>
+            <div class="snake-score">Score: <span id="word-puzzle-score">0</span></div>
+            <div class="word-puzzle-grid" id="word-puzzle-grid"></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="nextWordPuzzle()">Next Puzzle</button>
+            </div>
+        </div>
+        
+        <!-- Card Game -->
+        <div class="game-area" id="card-game">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title" id="card-game-title">Card Game</h2>
+            <div class="snake-score">Score: <span id="card-game-score">0</span></div>
+            <div class="card-hand" id="card-hand"></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="playCardGame()">Play</button>
+            </div>
+        </div>
+        
+        <!-- Pattern Memory -->
+        <div class="game-area" id="pattern-memory">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">Pattern Memory</h2>
+            <div class="snake-score">Level: <span id="pattern-level">1</span></div>
+            <div class="pattern-grid" id="pattern-grid"></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="startPatternMemory()">Start</button>
+            </div>
+        </div>
+        
+        <!-- Number Sequence -->
+        <div class="game-area" id="number-sequence">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">Number Sequence</h2>
+            <div class="sequence-display" id="sequence-display"></div>
+            <div style="text-align: center;">
+                <input type="number" class="math-input" id="sequence-input" placeholder="?">
+                <button class="guess-btn" onclick="checkSequence()">Submit</button>
+            </div>
+            <div class="snake-score">Score: <span id="sequence-score">0</span></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="nextSequence()">Next</button>
+            </div>
+        </div>
+        
+        <!-- Quick Math -->
+        <div class="game-area" id="quick-math">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title" id="quick-math-title">Quick Math</h2>
+            <div class="quick-math-problem" id="quick-math-problem"></div>
+            <div style="text-align: center;">
+                <input type="number" class="math-input" id="quick-math-input" placeholder="?">
+                <button class="guess-btn" onclick="checkQuickMath()">Submit</button>
+            </div>
+            <div class="snake-score">Score: <span id="quick-math-score">0</span> | Streak: <span id="quick-math-streak">0</span></div>
+        </div>
+        
+        <!-- Target Click -->
+        <div class="game-area" id="target-click">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">Target Click</h2>
+            <div class="snake-score">Score: <span id="target-score">0</span> | Time: <span id="target-time">30</span>s</div>
+            <div class="target-area" id="target-area"></div>
+            <div style="text-align: center;">
+                <button class="snake-btn" onclick="startTargetClick()">Start</button>
+            </div>
+        </div>
+        
+        <!-- Chase Game -->
+        <div class="game-area" id="chase-game">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">Chase Game</h2>
+            <div class="snake-score">Score: <span id="chase-score">0</span></div>
+            <canvas id="chase-canvas" width="500" height="400"></canvas>
+            <div class="snake-controls">
+                <button class="snake-btn" onclick="startChase()">Start Game</button>
+                <p style="margin-top: 10px; color: #666;">Use arrow keys to chase the target</p>
+            </div>
+        </div>
+        
+        <!-- Falling Objects -->
+        <div class="game-area" id="falling-game">
+            <button class="back-btn" onclick="backToMenu()">← Back to Menu</button>
+            <h2 class="game-title">Falling Objects</h2>
+            <div class="snake-score">Score: <span id="falling-score">0</span></div>
+            <canvas id="falling-canvas" width="500" height="400"></canvas>
+            <div class="snake-controls">
+                <button class="snake-btn" onclick="startFalling()">Start Game</button>
+                <p style="margin-top: 10px; color: #666;">Use left/right arrow keys to catch objects</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game Navigation
+        function showGame(gameId) {
+            document.getElementById('gameMenu').style.display = 'none';
+            document.querySelectorAll('.game-area').forEach(area => area.classList.remove('active'));
+            document.getElementById(gameId).classList.add('active');
+            
+            // Initialize games when shown
+            if (gameId === 'tictactoe') initTTT();
+            if (gameId === 'memory') resetMemory();
+            if (gameId === 'guess') resetGuess();
+            if (gameId === 'whack') initWhack();
+            if (gameId === 'hangman') resetHangman();
+            if (gameId === 'typing') initTyping();
+            if (gameId === '2048') init2048();
+            if (gameId === 'minesweeper') initMinesweeper();
+            if (gameId === 'scramble') newScramble();
+            if (gameId === 'mathquiz') newMathQuestion();
+        }
+        
+        function backToMenu() {
+            document.querySelectorAll('.game-area').forEach(area => area.classList.remove('active'));
+            document.getElementById('gameMenu').style.display = 'grid';
+            document.getElementById('generated-games-menu').style.display = 'none';
+            
+            // Stop all game intervals
+            if (snakeInterval) clearInterval(snakeInterval);
+            if (whackInterval) clearInterval(whackInterval);
+            if (breakoutInterval) clearInterval(breakoutInterval);
+            if (pongInterval) clearInterval(pongInterval);
+            if (clickInterval) clearInterval(clickInterval);
+            if (reactionTimeout) clearTimeout(reactionTimeout);
+            if (simonTimeout) clearTimeout(simonTimeout);
+            if (chaseInterval) clearInterval(chaseInterval);
+            if (fallingInterval) clearInterval(fallingInterval);
+            if (patternTimeout) clearTimeout(patternTimeout);
+        }
+        
+        // Tic Tac Toe
+        let tttBoard = ['', '', '', '', '', '', '', '', ''];
+        let tttCurrentPlayer = 'X';
+        let tttGameOver = false;
+        
+        function initTTT() {
+            tttBoard = ['', '', '', '', '', '', '', '', ''];
+            tttCurrentPlayer = 'X';
+            tttGameOver = false;
+            renderTTT();
+        }
+        
+        function renderTTT() {
+            const board = document.getElementById('ttt-board');
+            board.innerHTML = '';
+            tttBoard.forEach((cell, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'ttt-cell';
+                btn.textContent = cell;
+                btn.onclick = () => tttMove(index);
+                board.appendChild(btn);
+            });
+            document.getElementById('ttt-status').textContent = tttGameOver ? 
+                (tttBoard.every(c => c) ? "It's a draw!" : `Player ${tttCurrentPlayer} wins!`) : 
+                `Player ${tttCurrentPlayer}'s turn`;
+        }
+        
+        function tttMove(index) {
+            if (tttBoard[index] || tttGameOver) return;
+            tttBoard[index] = tttCurrentPlayer;
+            
+            const winPatterns = [
+                [0,1,2], [3,4,5], [6,7,8],
+                [0,3,6], [1,4,7], [2,5,8],
+                [0,4,8], [2,4,6]
+            ];
+            
+            for (const pattern of winPatterns) {
+                if (pattern.every(i => tttBoard[i] === tttCurrentPlayer)) {
+                    tttGameOver = true;
+                    renderTTT();
+                    return;
+                }
+            }
+            
+            if (tttBoard.every(c => c)) {
+                tttGameOver = true;
+            } else {
+                tttCurrentPlayer = tttCurrentPlayer === 'X' ? 'O' : 'X';
+            }
+            renderTTT();
+        }
+        
+        function resetTTT() {
+            initTTT();
+        }
+        
+        // Snake Game
+        const canvas = document.getElementById('snake-canvas');
+        const ctx = canvas.getContext('2d');
+        const gridSize = 20;
+        let snake = [{x: 10, y: 10}];
+        let food = {x: 15, y: 15};
+        let direction = {x: 0, y: 0};
+        let snakeScore = 0;
+        let snakeInterval;
+        
+        function startSnake() {
+            if (snakeInterval) clearInterval(snakeInterval);
+            snake = [{x: 10, y: 10}];
+            food = {x: 15, y: 15};
+            direction = {x: 1, y: 0};
+            snakeScore = 0;
+            document.getElementById('snake-score').textContent = snakeScore;
+            snakeInterval = setInterval(gameLoop, 100);
+        }
+        
+        function gameLoop() {
+            const head = {x: snake[0].x + direction.x, y: snake[0].y + direction.y};
+            
+            if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20 ||
+                snake.some(s => s.x === head.x && s.y === head.y)) {
+                clearInterval(snakeInterval);
+                alert('Game Over! Score: ' + snakeScore);
+                return;
+            }
+            
+            snake.unshift(head);
+            
+            if (head.x === food.x && head.y === food.y) {
+                snakeScore += 10;
+                document.getElementById('snake-score').textContent = snakeScore;
+                food = {
+                    x: Math.floor(Math.random() * 20),
+                    y: Math.floor(Math.random() * 20)
+                };
+            } else {
+                snake.pop();
+            }
+            
+            drawSnake();
+        }
+        
+        function drawSnake() {
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#4caf50';
+            snake.forEach(segment => {
+                ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize - 2, gridSize - 2);
+            });
+            
+            ctx.fillStyle = '#f44336';
+            ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize - 2, gridSize - 2);
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            const activeGame = document.querySelector('.game-area.active');
+            if (!activeGame || activeGame.id !== 'snake') return;
+            if (e.key === 'ArrowUp' && direction.y !== 1) direction = {x: 0, y: -1};
+            if (e.key === 'ArrowDown' && direction.y !== -1) direction = {x: 0, y: 1};
+            if (e.key === 'ArrowLeft' && direction.x !== 1) direction = {x: -1, y: 0};
+            if (e.key === 'ArrowRight' && direction.x !== -1) direction = {x: 1, y: 0};
+        });
+        
+        // Memory Game
+        const memoryEmojis = ['🍎', '🍊', '🍋', '🍇', '🍓', '🍒', '🥝', '🍑'];
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let memoryMoves = 0;
+        let canFlip = true;
+        
+        function resetMemory() {
+            memoryCards = [...memoryEmojis, ...memoryEmojis].sort(() => Math.random() - 0.5);
+            flippedCards = [];
+            matchedPairs = 0;
+            memoryMoves = 0;
+            canFlip = true;
+            document.getElementById('memory-moves').textContent = memoryMoves;
+            renderMemory();
+        }
+        
+        function renderMemory() {
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+            memoryCards.forEach((emoji, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'memory-card';
+                btn.dataset.index = index;
+                btn.onclick = () => flipCard(index);
+                grid.appendChild(btn);
+            });
+        }
+        
+        function flipCard(index) {
+            if (!canFlip || flippedCards.length >= 2 || flippedCards.includes(index)) return;
+            
+            const cards = document.querySelectorAll('.memory-card');
+            cards[index].textContent = memoryCards[index];
+            cards[index].classList.add('flipped');
+            flippedCards.push(index);
+            
+            if (flippedCards.length === 2) {
+                memoryMoves++;
+                document.getElementById('memory-moves').textContent = memoryMoves;
+                canFlip = false;
+                
+                if (memoryCards[flippedCards[0]] === memoryCards[flippedCards[1]]) {
+                    cards[flippedCards[0]].classList.add('matched');
+                    cards[flippedCards[1]].classList.add('matched');
+                    matchedPairs++;
+                    flippedCards = [];
+                    canFlip = true;
+                    
+                    if (matchedPairs === 8) {
+                        setTimeout(() => alert('You won in ' + memoryMoves + ' moves!'), 300);
+                    }
+                } else {
+                    setTimeout(() => {
+                        cards[flippedCards[0]].textContent = '';
+                        cards[flippedCards[1]].textContent = '';
+                        cards[flippedCards[0]].classList.remove('flipped');
+                        cards[flippedCards[1]].classList.remove('flipped');
+                        flippedCards = [];
+                        canFlip = true;
+                    }, 1000);
+                }
+            }
+        }
+        
+        // Rock Paper Scissors
+        let rpsWins = 0, rpsLosses = 0, rpsTies = 0;
+        
+        function playRPS(playerChoice) {
+            const choices = ['rock', 'paper', 'scissors'];
+            const emojis = {rock: '✊', paper: '✋', scissors: '✌️'};
+            const computerChoice = choices[Math.floor(Math.random() * 3)];
+            
+            let result;
+            if (playerChoice === computerChoice) {
+                result = "It's a tie!";
+                rpsTies++;
+            } else if (
+                (playerChoice === 'rock' && computerChoice === 'scissors') ||
+                (playerChoice === 'paper' && computerChoice === 'rock') ||
+                (playerChoice === 'scissors' && computerChoice === 'paper')
+            ) {
+                result = `You win! ${emojis[playerChoice]} beats ${emojis[computerChoice]}`;
+                rpsWins++;
+            } else {
+                result = `You lose! ${emojis[computerChoice]} beats ${emojis[playerChoice]}`;
+                rpsLosses++;
+            }
+            
+            document.getElementById('rps-result').textContent = result;
+            document.getElementById('rps-wins').textContent = rpsWins;
+            document.getElementById('rps-losses').textContent = rpsLosses;
+            document.getElementById('rps-ties').textContent = rpsTies;
+        }
+        
+        // Number Guessing
+        let targetNumber;
+        let guessAttempts;
+        
+        function resetGuess() {
+            targetNumber = Math.floor(Math.random() * 100) + 1;
+            guessAttempts = 0;
+            document.getElementById('guess-attempts').textContent = guessAttempts;
+            document.getElementById('guess-result').textContent = '';
+            document.getElementById('guess-input').value = '';
+        }
+        
+        function makeGuess() {
+            const guess = parseInt(document.getElementById('guess-input').value);
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                document.getElementById('guess-result').textContent = 'Please enter a number between 1 and 100';
+                return;
+            }
+            
+            guessAttempts++;
+            document.getElementById('guess-attempts').textContent = guessAttempts;
+            
+            if (guess === targetNumber) {
+                document.getElementById('guess-result').textContent = `🎉 Correct! You got it in ${guessAttempts} attempts!`;
+            } else if (guess < targetNumber) {
+                document.getElementById('guess-result').textContent = '📈 Too low! Try higher.';
+            } else {
+                document.getElementById('guess-result').textContent = '📉 Too high! Try lower.';
+            }
+            
+            document.getElementById('guess-input').value = '';
+        }
+        
+        document.getElementById('guess-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') makeGuess();
+        });
+        
+        // Whack a Mole
+        let whackScore = 0;
+        let whackInterval;
+        let currentMole = -1;
+        
+        function initWhack() {
+            const grid = document.getElementById('whack-grid');
+            grid.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const hole = document.createElement('div');
+                hole.className = 'whack-hole';
+                hole.innerHTML = '<div class="whack-mole"></div>';
+                hole.onclick = () => whackMole(i);
+                grid.appendChild(hole);
+            }
+        }
+        
+        function startWhack() {
+            if (whackInterval) clearInterval(whackInterval);
+            whackScore = 0;
+            document.getElementById('whack-score').textContent = whackScore;
+            whackInterval = setInterval(showMole, 800);
+            setTimeout(() => {
+                clearInterval(whackInterval);
+                alert(`Game Over! Final Score: ${whackScore}`);
+            }, 15000);
+        }
+        
+        function showMole() {
+            const moles = document.querySelectorAll('.whack-mole');
+            moles.forEach(mole => mole.classList.remove('up'));
+            
+            const randomHole = Math.floor(Math.random() * 9);
+            moles[randomHole].classList.add('up');
+            currentMole = randomHole;
+        }
+        
+        function whackMole(index) {
+            if (index === currentMole) {
+                whackScore += 10;
+                document.getElementById('whack-score').textContent = whackScore;
+                const moles = document.querySelectorAll('.whack-mole');
+                moles[index].classList.remove('up');
+                currentMole = -1;
+            }
+        }
+        
+        // Breakout
+        let breakoutInterval;
+        let breakoutScore = 0;
+        let paddleX = 200;
+        let ballX = 240, ballY = 300;
+        let ballDX = 4, ballDY = -4;
+        let bricks = [];
+        
+        function startBreakout() {
+            if (breakoutInterval) clearInterval(breakoutInterval);
+            breakoutScore = 0;
+            document.getElementById('breakout-score').textContent = breakoutScore;
+            paddleX = 200;
+            ballX = 240;
+            ballY = 300;
+            ballDX = 4;
+            ballDY = -4;
+            
+            bricks = [];
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 8; col++) {
+                    bricks.push({x: col * 58 + 10, y: row * 25 + 30, status: 1});
+                }
+            }
+            
+            breakoutInterval = setInterval(breakoutLoop, 16);
+        }
+        
+        function breakoutLoop() {
+            const canvas = document.getElementById('breakout-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Paddle
+            ctx.fillStyle = '#667eea';
+            ctx.fillRect(paddleX, 380, 80, 15);
+            
+            // Ball
+            ctx.fillStyle = '#f44336';
+            ctx.beginPath();
+            ctx.arc(ballX, ballY, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Bricks
+            bricks.forEach(brick => {
+                if (brick.status === 1) {
+                    ctx.fillStyle = '#764ba2';
+                    ctx.fillRect(brick.x, brick.y, 55, 20);
+                }
+            });
+            
+            // Ball movement
+            ballX += ballDX;
+            ballY += ballDY;
+            
+            // Wall collision
+            if (ballX < 8 || ballX > canvas.width - 8) ballDX = -ballDX;
+            if (ballY < 8) ballDY = -ballDY;
+            
+            // Paddle collision
+            if (ballY > 370 && ballX > paddleX && ballX < paddleX + 80) {
+                ballDY = -ballDY;
+            }
+            
+            // Brick collision
+            bricks.forEach(brick => {
+                if (brick.status === 1 && ballX > brick.x && ballX < brick.x + 55 && ballY > brick.y && ballY < brick.y + 20) {
+                    ballDY = -ballDY;
+                    brick.status = 0;
+                    breakoutScore += 10;
+                    document.getElementById('breakout-score').textContent = breakoutScore;
+                }
+            });
+            
+            // Game over
+            if (ballY > canvas.height) {
+                clearInterval(breakoutInterval);
+                alert('Game Over! Score: ' + breakoutScore);
+            }
+            
+            // Win
+            if (bricks.every(b => b.status === 0)) {
+                clearInterval(breakoutInterval);
+                alert('You Win! Score: ' + breakoutScore);
+            }
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            const activeGame = document.querySelector('.game-area.active');
+            if (!activeGame || activeGame.id !== 'breakout') return;
+            if (e.key === 'ArrowLeft') paddleX = Math.max(0, paddleX - 20);
+            if (e.key === 'ArrowRight') paddleX = Math.min(400, paddleX + 20);
+        });
+        
+        document.getElementById('breakout-canvas').addEventListener('mousemove', (e) => {
+            const rect = e.target.getBoundingClientRect();
+            paddleX = e.clientX - rect.left - 40;
+            paddleX = Math.max(0, Math.min(400, paddleX));
+        });
+        
+        // Pong
+        let pongInterval;
+        let pongPlayerScore = 0, pongComputerScore = 0;
+        let playerY = 150, computerY = 150;
+        let pongBallX = 300, pongBallY = 200;
+        let pongBallDX = 5, pongBallDY = 5;
+        
+        function startPong() {
+            if (pongInterval) clearInterval(pongInterval);
+            pongPlayerScore = 0;
+            pongComputerScore = 0;
+            document.getElementById('pong-player').textContent = pongPlayerScore;
+            document.getElementById('pong-computer').textContent = pongComputerScore;
+            playerY = 150;
+            computerY = 150;
+            pongBallX = 300;
+            pongBallY = 200;
+            pongBallDX = 5;
+            pongBallDY = 5;
+            pongInterval = setInterval(pongLoop, 16);
+        }
+        
+        function pongLoop() {
+            const canvas = document.getElementById('pong-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Center line
+            ctx.setLineDash([10, 10]);
+            ctx.beginPath();
+            ctx.moveTo(300, 0);
+            ctx.lineTo(300, 400);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Player paddle
+            ctx.fillStyle = '#667eea';
+            ctx.fillRect(20, playerY, 10, 80);
+            
+            // Computer paddle
+            ctx.fillStyle = '#764ba2';
+            ctx.fillRect(570, computerY, 10, 80);
+            
+            // Ball
+            ctx.fillStyle = '#f44336';
+            ctx.beginPath();
+            ctx.arc(pongBallX, pongBallY, 10, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Ball movement
+            pongBallX += pongBallDX;
+            pongBallY += pongBallDY;
+            
+            // Wall collision
+            if (pongBallY < 10 || pongBallY > 390) pongBallDY = -pongBallDY;
+            
+            // Paddle collision
+            if (pongBallX < 40 && pongBallY > playerY && pongBallY < playerY + 80) {
+                pongBallDX = -pongBallDX;
+            }
+            if (pongBallX > 560 && pongBallY > computerY && pongBallY < computerY + 80) {
+                pongBallDX = -pongBallDX;
+            }
+            
+            // Computer AI
+            if (computerY + 40 < pongBallY) computerY += 4;
+            if (computerY + 40 > pongBallY) computerY -= 4;
+            computerY = Math.max(0, Math.min(320, computerY));
+            
+            // Scoring
+            if (pongBallX < 0) {
+                pongComputerScore++;
+                document.getElementById('pong-computer').textContent = pongComputerScore;
+                pongBallX = 300;
+                pongBallY = 200;
+                pongBallDX = -pongBallDX;
+            }
+            if (pongBallX > 600) {
+                pongPlayerScore++;
+                document.getElementById('pong-player').textContent = pongPlayerScore;
+                pongBallX = 300;
+                pongBallY = 200;
+                pongBallDX = -pongBallDX;
+            }
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            const activeGame = document.querySelector('.game-area.active');
+            if (!activeGame || activeGame.id !== 'pong') return;
+            if (e.key === 'ArrowUp') playerY = Math.max(0, playerY - 20);
+            if (e.key === 'ArrowDown') playerY = Math.min(320, playerY + 20);
+        });
+        
+        // Hangman
+        const hangmanWords = ['JAVASCRIPT', 'PYTHON', 'PROGRAMMING', 'COMPUTER', 'KEYBOARD', 'MONITOR', 'INTERNET', 'BROWSER', 'DEVELOPER', 'ALGORITHM'];
+        let hangmanWord = '';
+        let hangmanGuessed = [];
+        let hangmanWrong = 0;
+        
+        function resetHangman() {
+            hangmanWord = hangmanWords[Math.floor(Math.random() * hangmanWords.length)];
+            hangmanGuessed = [];
+            hangmanWrong = 0;
+            renderHangman();
+        }
+        
+        function renderHangman() {
+            const display = ['  +---+', '  |   |', '  ' + (hangmanWrong > 0 ? 'O' : ' ') + '   |', ' ' + (hangmanWrong > 2 ? '/' : ' ') + (hangmanWrong > 1 ? '|' : '') + (hangmanWrong > 3 ? '\\' : '') + '  |', ' ' + (hangmanWrong > 4 ? '/' : ' ') + '   |', '      |', '========='];
+            document.getElementById('hangman-display').innerHTML = display.join('<br>');
+            
+            const wordDisplay = hangmanWord.split('').map(letter => hangmanGuessed.includes(letter) ? letter : '_').join(' ');
+            document.getElementById('hangman-word').textContent = wordDisplay;
+            
+            const lettersDiv = document.getElementById('hangman-letters');
+            lettersDiv.innerHTML = '';
+            'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(letter => {
+                const btn = document.createElement('button');
+                btn.className = 'hangman-letter' + (hangmanGuessed.includes(letter) ? ' used' : '');
+                btn.textContent = letter;
+                btn.onclick = () => guessLetter(letter);
+                lettersDiv.appendChild(btn);
+            });
+            
+            if (hangmanWrong >= 6) {
+                setTimeout(() => alert('Game Over! The word was: ' + hangmanWord), 100);
+            } else if (hangmanWord.split('').every(l => hangmanGuessed.includes(l))) {
+                setTimeout(() => alert('You Won!'), 100);
+            }
+        }
+        
+        function guessLetter(letter) {
+            if (hangmanGuessed.includes(letter)) return;
+            hangmanGuessed.push(letter);
+            if (!hangmanWord.includes(letter)) hangmanWrong++;
+            renderHangman();
+        }
+        
+        // Typing Test
+        const typingTexts = ['The quick brown fox jumps over the lazy dog', 'Programming is fun and challenging', 'JavaScript is a powerful language', 'Practice makes perfect', 'Coding opens many doors'];
+        let typingStartTime;
+        let typingCurrentText = '';
+        
+        function initTyping() {
+            document.getElementById('typing-stats').textContent = 'Press Start to begin';
+            document.getElementById('typing-text').textContent = typingTexts[Math.floor(Math.random() * typingTexts.length)];
+            document.getElementById('typing-input').value = '';
+        }
+        
+        function startTyping() {
+            typingCurrentText = document.getElementById('typing-text').textContent;
+            document.getElementById('typing-input').value = '';
+            document.getElementById('typing-input').focus();
+            typingStartTime = Date.now();
+            document.getElementById('typing-stats').textContent = 'Type the text above...';
+        }
+        
+        document.getElementById('typing-input').addEventListener('input', (e) => {
+            if (!typingStartTime) return;
+            const typed = e.target.value;
+            if (typed === typingCurrentText) {
+                const time = (Date.now() - typingStartTime) / 1000;
+                const wpm = Math.round((typingCurrentText.split(' ').length / time) * 60);
+                document.getElementById('typing-stats').textContent = `Completed! Time: ${time.toFixed(1)}s | WPM: ${wpm}`;
+                typingStartTime = null;
+            }
+        });
+        
+        // Color Match
+        const colors = [
+            {name: 'Red', hex: '#ff0000'},
+            {name: 'Blue', hex: '#0000ff'},
+            {name: 'Green', hex: '#00ff00'},
+            {name: 'Yellow', hex: '#ffff00'},
+            {name: 'Purple', hex: '#800080'},
+            {name: 'Orange', hex: '#ffa500'}
+        ];
+        let colorScore = 0;
+        let currentColorMatch = null;
+        
+        function startColorMatch() {
+            colorScore = 0;
+            document.getElementById('color-score').textContent = colorScore;
+            nextColorRound();
+        }
+        
+        function nextColorRound() {
+            const textColor = colors[Math.floor(Math.random() * colors.length)];
+            const bgColor = colors[Math.floor(Math.random() * colors.length)];
+            currentColorMatch = textColor;
+            
+            const box = document.getElementById('color-box');
+            box.style.backgroundColor = bgColor.hex;
+            box.textContent = textColor.name;
+            
+            const buttonsDiv = document.getElementById('color-buttons');
+            buttonsDiv.innerHTML = '';
+            const shuffledColors = [...colors].sort(() => Math.random() - 0.5);
+            shuffledColors.forEach(color => {
+                const btn = document.createElement('button');
+                btn.className = 'color-btn';
+                btn.style.backgroundColor = color.hex;
+                btn.textContent = color.name;
+                btn.onclick = () => checkColorMatch(color);
+                buttonsDiv.appendChild(btn);
+            });
+        }
+        
+        function checkColorMatch(selected) {
+            if (selected.name === currentColorMatch.name) {
+                colorScore++;
+                document.getElementById('color-score').textContent = colorScore;
+                nextColorRound();
+            } else {
+                alert('Wrong! Game Over. Score: ' + colorScore);
+            }
+        }
+        
+        // Reaction Time
+        let reactionTimeout;
+        let reactionStartTime;
+        let reactionState = 'waiting';
+        
+        function handleReactionClick() {
+            const box = document.getElementById('reaction-box');
+            const result = document.getElementById('reaction-result');
+            
+            if (reactionState === 'waiting') {
+                box.className = 'reaction-box blue';
+                box.textContent = 'Wait for green...';
+                reactionState = 'waiting_green';
+                reactionTimeout = setTimeout(() => {
+                    box.className = 'reaction-box green';
+                    box.textContent = 'CLICK NOW!';
+                    reactionStartTime = Date.now();
+                    reactionState = 'ready';
+                }, Math.random() * 3000 + 1000);
+            } else if (reactionState === 'waiting_green') {
+                clearTimeout(reactionTimeout);
+                box.className = 'reaction-box';
+                box.textContent = 'Too early! Click to try again';
+                result.textContent = '';
+                reactionState = 'waiting';
+            } else if (reactionState === 'ready') {
+                const reactionTime = Date.now() - reactionStartTime;
+                result.textContent = `Reaction time: ${reactionTime}ms`;
+                box.className = 'reaction-box';
+                box.textContent = 'Click to try again';
+                reactionState = 'waiting';
+            }
+        }
+        
+        // Click Speed
+        let clickInterval;
+        let clickCount = 0;
+        let clickTimeLeft = 10;
+        
+        function startClickSpeed() {
+            if (clickInterval) clearInterval(clickInterval);
+            clickCount = 0;
+            clickTimeLeft = 10;
+            document.getElementById('click-count').textContent = clickCount;
+            document.getElementById('click-time').textContent = clickTimeLeft;
+            clickInterval = setInterval(() => {
+                clickTimeLeft--;
+                document.getElementById('click-time').textContent = clickTimeLeft;
+                if (clickTimeLeft <= 0) {
+                    clearInterval(clickInterval);
+                    alert(`Time's up! You clicked ${clickCount} times!`);
+                }
+            }, 1000);
+        }
+        
+        function handleClick() {
+            if (clickTimeLeft > 0) {
+                clickCount++;
+                document.getElementById('click-count').textContent = clickCount;
+            }
+        }
+        
+        // 2048
+        let grid2048 = [];
+        let score2048 = 0;
+        
+        function init2048() {
+            grid2048 = Array(16).fill(0);
+            score2048 = 0;
+            document.getElementById('score2048').textContent = score2048;
+            addNewTile2048();
+            addNewTile2048();
+            render2048();
+        }
+        
+        function addNewTile2048() {
+            const empty = grid2048.map((v, i) => v === 0 ? i : -1).filter(i => i !== -1);
+            if (empty.length > 0) {
+                const pos = empty[Math.floor(Math.random() * empty.length)];
+                grid2048[pos] = Math.random() < 0.9 ? 2 : 4;
+            }
+        }
+        
+        function render2048() {
+            const gridDiv = document.getElementById('grid2048');
+            gridDiv.innerHTML = '';
+            grid2048.forEach(val => {
+                const cell = document.createElement('div');
+                cell.className = 'cell-2048';
+                cell.dataset.val = val;
+                cell.textContent = val || '';
+                gridDiv.appendChild(cell);
+            });
+        }
+        
+        function move2048(dir) {
+            let moved = false;
+            const newGrid = [...grid2048];
+            
+            for (let i = 0; i < 4; i++) {
+                let line = [];
+                for (let j = 0; j < 4; j++) {
+                    const idx = dir === 'left' ? i * 4 + j : dir === 'right' ? i * 4 + (3 - j) : dir === 'up' ? j * 4 + i : dir === 'down' ? (3 - j) * 4 + i : 0;
+                    line.push(newGrid[idx]);
+                }
+                
+                let newLine = line.filter(v => v !== 0);
+                for (let k = 0; k < newLine.length - 1; k++) {
+                    if (newLine[k] === newLine[k + 1]) {
+                        newLine[k] *= 2;
+                        score2048 += newLine[k];
+                        newLine.splice(k + 1, 1);
+                    }
+                }
+                while (newLine.length < 4) newLine.push(0);
+                
+                for (let j = 0; j < 4; j++) {
+                    const idx = dir === 'left' ? i * 4 + j : dir === 'right' ? i * 4 + (3 - j) : dir === 'up' ? j * 4 + i : dir === 'down' ? (3 - j) * 4 + i : 0;
+                    if (newGrid[idx] !== newLine[j]) moved = true;
+                    newGrid[idx] = newLine[j];
+                }
+            }
+            
+            if (moved) {
+                grid2048 = newGrid;
+                addNewTile2048();
+                document.getElementById('score2048').textContent = score2048;
+                render2048();
+            }
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            const activeGame = document.querySelector('.game-area.active');
+            if (!activeGame || activeGame.id !== '2048') return;
+            if (e.key === 'ArrowLeft') move2048('left');
+            if (e.key === 'ArrowRight') move2048('right');
+            if (e.key === 'ArrowUp') move2048('up');
+            if (e.key === 'ArrowDown') move2048('down');
+        });
+        
+        // Minesweeper
+        let mineGrid = [];
+        let mineRevealed = [];
+        let mineFlagged = [];
+        const mineCount = 10;
+        
+        function initMinesweeper() {
+            mineGrid = Array(81).fill(0);
+            mineRevealed = Array(81).fill(false);
+            mineFlagged = Array(81).fill(false);
+            
+            // Place mines
+            let placed = 0;
+            while (placed < mineCount) {
+                const pos = Math.floor(Math.random() * 81);
+                if (mineGrid[pos] !== -1) {
+                    mineGrid[pos] = -1;
+                    placed++;
+                }
+            }
+            
+            // Calculate numbers
+            for (let i = 0; i < 81; i++) {
+                if (mineGrid[i] === -1) continue;
+                const neighbors = getMineNeighbors(i);
+                mineGrid[i] = neighbors.filter(n => mineGrid[n] === -1).length;
+            }
+            
+            renderMinesweeper();
+        }
+        
+        function getMineNeighbors(idx) {
+            const neighbors = [];
+            const row = Math.floor(idx / 9);
+            const col = idx % 9;
+            for (let r = -1; r <= 1; r++) {
+                for (let c = -1; c <= 1; c++) {
+                    if (r === 0 && c === 0) continue;
+                    const newRow = row + r;
+                    const newCol = col + c;
+                    if (newRow >= 0 && newRow < 9 && newCol >= 0 && newCol < 9) {
+                        neighbors.push(newRow * 9 + newCol);
+                    }
+                }
+            }
+            return neighbors;
+        }
+        
+        function renderMinesweeper() {
+            const grid = document.getElementById('minesweeper-grid');
+            grid.innerHTML = '';
+            mineGrid.forEach((val, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'mine-cell';
+                if (mineRevealed[idx]) {
+                    cell.classList.add('revealed');
+                    if (val === -1) {
+                        cell.classList.add('mine');
+                        cell.textContent = '💣';
+                    } else if (val > 0) {
+                        cell.textContent = val;
+                        cell.style.color = ['blue', 'green', 'red', 'purple', 'maroon', 'turquoise', 'black', 'gray'][val - 1];
+                    }
+                }
+                if (mineFlagged[idx]) cell.classList.add('flagged');
+                cell.onclick = () => revealMine(idx);
+                cell.oncontextmenu = (e) => {
+                    e.preventDefault();
+                    flagMine(idx);
+                };
+                grid.appendChild(cell);
+            });
+        }
+        
+        function revealMine(idx) {
+            if (mineRevealed[idx] || mineFlagged[idx]) return;
+            mineRevealed[idx] = true;
+            
+            if (mineGrid[idx] === -1) {
+                mineGrid.forEach((v, i) => {
+                    if (v === -1) mineRevealed[i] = true;
+                });
+                renderMinesweeper();
+                setTimeout(() => alert('Game Over!'), 100);
+                return;
+            }
+            
+            if (mineGrid[idx] === 0) {
+                getMineNeighbors(idx).forEach(n => revealMine(n));
+            }
+            
+            renderMinesweeper();
+            
+            if (mineRevealed.filter((r, i) => r && mineGrid[i] !== -1).length === 81 - mineCount) {
+                setTimeout(() => alert('You Won!'), 100);
+            }
+        }
+        
+        function flagMine(idx) {
+            if (mineRevealed[idx]) return;
+            mineFlagged[idx] = !mineFlagged[idx];
+            renderMinesweeper();
+        }
+        
+        // Word Scramble
+        const scrambleWords = ['PYTHON', 'JAVASCRIPT', 'BROWSER', 'COMPUTER', 'KEYBOARD', 'PROGRAM', 'FUNCTION', 'VARIABLE', 'ARRAY', 'OBJECT'];
+        let currentScramble = '';
+        let scrambleOriginal = '';
+        let scrambleScoreVal = 0;
+        
+        function newScramble() {
+            scrambleOriginal = scrambleWords[Math.floor(Math.random() * scrambleWords.length)];
+            currentScramble = scrambleOriginal.split('').sort(() => Math.random() - 0.5).join('');
+            document.getElementById('scramble-word').textContent = currentScramble;
+            document.getElementById('scramble-input').value = '';
+            document.getElementById('scramble-result').textContent = '';
+        }
+        
+        function checkScramble() {
+            const guess = document.getElementById('scramble-input').value.toUpperCase();
+            if (guess === scrambleOriginal) {
+                scrambleScoreVal++;
+                document.getElementById('scramble-score').textContent = scrambleScoreVal;
+                document.getElementById('scramble-result').textContent = 'Correct! 🎉';
+                setTimeout(newScramble, 1000);
+            } else {
+                document.getElementById('scramble-result').textContent = 'Wrong! Try again.';
+            }
+        }
+        
+        document.getElementById('scramble-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkScramble();
+        });
+        
+        // Math Quiz
+        let mathAnswer = 0;
+        let mathScoreVal = 0;
+        let mathStreakVal = 0;
+        
+        function newMathQuestion() {
+            const ops = ['+', '-', '*'];
+            const op = ops[Math.floor(Math.random() * ops.length)];
+            let a, b;
+            
+            if (op === '+') {
+                a = Math.floor(Math.random() * 50) + 1;
+                b = Math.floor(Math.random() * 50) + 1;
+                mathAnswer = a + b;
+            } else if (op === '-') {
+                a = Math.floor(Math.random() * 50) + 20;
+                b = Math.floor(Math.random() * 20) + 1;
+                mathAnswer = a - b;
+            } else {
+                a = Math.floor(Math.random() * 12) + 1;
+                b = Math.floor(Math.random() * 12) + 1;
+                mathAnswer = a * b;
+            }
+            
+            document.getElementById('math-question').textContent = `${a} ${op} ${b} = ?`;
+            document.getElementById('math-input').value = '';
+        }
+        
+        function checkMath() {
+            const guess = parseInt(document.getElementById('math-input').value);
+            if (guess === mathAnswer) {
+                mathScoreVal++;
+                mathStreakVal++;
+                document.getElementById('math-score').textContent = mathScoreVal;
+                document.getElementById('math-streak').textContent = mathStreakVal;
+                newMathQuestion();
+            } else {
+                mathStreakVal = 0;
+                document.getElementById('math-streak').textContent = mathStreakVal;
+                alert('Wrong! The answer was ' + mathAnswer);
+            }
+        }
+        
+        document.getElementById('math-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkMath();
+        });
+        
+        // Simon Says
+        let simonSequence = [];
+        let simonPlayerSequence = [];
+        let simonRound = 1;
+        let simonTimeout;
+        let simonCanClick = false;
+        
+        function startSimon() {
+            simonSequence = [];
+            simonPlayerSequence = [];
+            simonRound = 1;
+            simonCanClick = false;
+            document.getElementById('simon-round').textContent = simonRound;
+            addToSimonSequence();
+        }
+        
+        function addToSimonSequence() {
+            simonSequence.push(Math.floor(Math.random() * 4));
+            playSimonSequence();
+        }
+        
+        function playSimonSequence() {
+            simonCanClick = false;
+            let i = 0;
+            const buttons = document.querySelectorAll('.simon-btn');
+            
+            function playNext() {
+                if (i < simonSequence.length) {
+                    buttons[simonSequence[i]].classList.add('active');
+                    setTimeout(() => {
+                        buttons[simonSequence[i]].classList.remove('active');
+                        i++;
+                        simonTimeout = setTimeout(playNext, 500);
+                    }, 400);
+                } else {
+                    simonCanClick = true;
+                    simonPlayerSequence = [];
+                }
+            }
+            
+            simonTimeout = setTimeout(playNext, 500);
+        }
+        
+        function simonClick(index) {
+            if (!simonCanClick) return;
+            
+            const buttons = document.querySelectorAll('.simon-btn');
+            buttons[index].classList.add('active');
+            setTimeout(() => buttons[index].classList.remove('active'), 200);
+            
+            simonPlayerSequence.push(index);
+            
+            if (simonPlayerSequence[simonPlayerSequence.length - 1] !== simonSequence[simonPlayerSequence.length - 1]) {
+                simonCanClick = false;
+                alert('Wrong! Game Over. Round: ' + simonRound);
+                return;
+            }
+            
+            if (simonPlayerSequence.length === simonSequence.length) {
+                simonRound++;
+                document.getElementById('simon-round').textContent = simonRound;
+                simonCanClick = false;
+                setTimeout(addToSimonSequence, 1000);
+            }
+        }
+        
+        // ========== GAME GENERATION SYSTEM ==========
+        let generatedGames = [];
+        
+        function generateAllGames() {
+            generatedGames = [];
+            
+            // Generate 1000+ games across categories
+            const categories = ['Science', 'Geography', 'History', 'Sports', 'Movies', 'Music', 'Literature', 'Technology', 'Animals', 'Food'];
+            const wordLists = ['Programming', 'Animals', 'Countries', 'Fruits', 'Vegetables', 'Colors', 'Sports', 'Music', 'Nature', 'Space'];
+            const mathTypes = ['Addition', 'Subtraction', 'Multiplication', 'Division', 'Mixed'];
+            const difficulties = ['Easy', 'Medium', 'Hard', 'Expert'];
+            
+            // Quiz games (50)
+            categories.forEach((cat, i) => {
+                for (let j = 0; j < 5; j++) {
+                    generatedGames.push({id: `quiz-${i}-${j}`, name: `${cat} Quiz ${j+1}`, type: 'quiz', emoji: '❓'});
+                }
+            });
+            
+            // Word puzzles (100)
+            wordLists.forEach((list, i) => {
+                for (let j = 0; j < 10; j++) {
+                    generatedGames.push({id: `word-${i}-${j}`, name: `${list} Puzzle ${j+1}`, type: 'word-puzzle', emoji: '🔤'});
+                }
+            });
+            
+            // Math games (200)
+            mathTypes.forEach((type, i) => {
+                difficulties.forEach((diff, j) => {
+                    for (let k = 0; k < 10; k++) {
+                        generatedGames.push({id: `math-${i}-${j}-${k}`, name: `${type} ${diff} ${k+1}`, type: 'quick-math', emoji: '➕'});
+                    }
+                });
+            });
+            
+            // Memory games (100)
+            for (let i = 0; i < 100; i++) {
+                generatedGames.push({id: `memory-${i}`, name: `Memory Game ${i+1}`, type: 'memory', emoji: '🧠'});
+            }
+            
+            // Reflex games (200)
+            for (let i = 0; i < 200; i++) {
+                generatedGames.push({id: `reflex-${i}`, name: `Reflex Test ${i+1}`, type: 'reflex', emoji: '⚡'});
+            }
+            
+            // Card games (50)
+            for (let i = 0; i < 50; i++) {
+                generatedGames.push({id: `card-${i}`, name: `Card Game ${i+1}`, type: 'card-game', emoji: '🃏'});
+            }
+            
+            // Pattern games (100)
+            for (let i = 0; i < 100; i++) {
+                generatedGames.push({id: `pattern-${i}`, name: `Pattern Memory ${i+1}`, type: 'pattern-memory', emoji: '🎯'});
+            }
+            
+            // Sequence games (100)
+            for (let i = 0; i < 100; i++) {
+                generatedGames.push({id: `sequence-${i}`, name: `Number Sequence ${i+1}`, type: 'number-sequence', emoji: '🔢'});
+            }
+            
+            // Chase games (50)
+            for (let i = 0; i < 50; i++) {
+                generatedGames.push({id: `chase-${i}`, name: `Chase Game ${i+1}`, type: 'chase-game', emoji: '🏃'});
+            }
+            
+            // Falling games (50)
+            for (let i = 0; i < 50; i++) {
+                generatedGames.push({id: `falling-${i}`, name: `Falling Objects ${i+1}`, type: 'falling-game', emoji: '⬇️'});
+            }
+            
+            console.log(`Generated ${generatedGames.length} games`);
+        }
+        
+        function showMoreGames() {
+            generateAllGames();
+            document.getElementById('gameMenu').style.display = 'none';
+            document.getElementById('generated-games-menu').style.display = 'grid';
+            renderGeneratedGames();
+        }
+        
+        function renderGeneratedGames() {
+            const menu = document.getElementById('generated-games-menu');
+            menu.innerHTML = '';
+            
+            generatedGames.forEach(game => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.onclick = () => playGeneratedGame(game);
+                card.innerHTML = `<h3>${game.emoji} ${game.name}</h3><p>${game.type}</p>`;
+                menu.appendChild(card);
+            });
+        }
+        
+        function playGeneratedGame(game) {
+            document.getElementById('generated-games-menu').style.display = 'none';
+            document.querySelectorAll('.game-area').forEach(area => area.classList.remove('active'));
+            
+            // Extract variation number from game ID
+            const variationNum = parseInt(game.id.split('-').pop()) || 0;
+            
+            // Route to existing games with unique variations
+            switch(game.type) {
+                case 'quiz':
+                    document.getElementById('generic-quiz').classList.add('active');
+                    document.getElementById('quiz-title').textContent = game.name;
+                    initQuizGame(game.name, variationNum);
+                    break;
+                case 'word-puzzle':
+                    document.getElementById('scramble').classList.add('active');
+                    initScrambleVariant(variationNum);
+                    break;
+                case 'quick-math':
+                    document.getElementById('mathquiz').classList.add('active');
+                    initMathVariant(variationNum);
+                    break;
+                case 'memory':
+                    document.getElementById('memory').classList.add('active');
+                    initMemoryVariant(variationNum);
+                    break;
+                case 'reflex':
+                    document.getElementById('reaction').classList.add('active');
+                    break;
+                case 'card-game':
+                    document.getElementById('card-game').classList.add('active');
+                    document.getElementById('card-game-title').textContent = game.name;
+                    initCardVariant(variationNum);
+                    break;
+                case 'pattern-memory':
+                    document.getElementById('pattern-memory').classList.add('active');
+                    initPatternVariant(variationNum);
+                    break;
+                case 'number-sequence':
+                    document.getElementById('number-sequence').classList.add('active');
+                    initSequenceVariant(variationNum);
+                    break;
+                case 'chase-game':
+                    document.getElementById('chase-game').classList.add('active');
+                    initChaseVariant(variationNum);
+                    break;
+                case 'falling-game':
+                    document.getElementById('falling-game').classList.add('active');
+                    initFallingVariant(variationNum);
+                    break;
+                default:
+                    document.getElementById('memory').classList.add('active');
+                    resetMemory();
+            }
+        }
+        
+        // Quiz Game Implementation
+        let quizQuestions = [];
+        let quizIndex = 0;
+        let quizScore = 0;
+        
+        const quizData = {
+            'Science': [
+                {q: 'What planet is known as the Red Planet?', a: 'Mars', opts: ['Mars', 'Venus', 'Jupiter', 'Saturn']},
+                {q: 'What is H2O?', a: 'Water', opts: ['Water', 'Air', 'Fire', 'Earth']},
+                {q: 'What is the hardest natural substance?', a: 'Diamond', opts: ['Diamond', 'Gold', 'Iron', 'Platinum']},
+                {q: 'What gas do plants absorb?', a: 'CO2', opts: ['CO2', 'O2', 'N2', 'H2']},
+                {q: 'What is the center of an atom?', a: 'Nucleus', opts: ['Nucleus', 'Electron', 'Proton', 'Neutron']},
+                {q: 'What is the speed of light?', a: '299792458 m/s', opts: ['299792458 m/s', '300000000 m/s', '299000000 m/s', '299500000 m/s']},
+                {q: 'What is the largest planet?', a: 'Jupiter', opts: ['Jupiter', 'Saturn', 'Uranus', 'Neptune']},
+                {q: 'What is the chemical symbol for gold?', a: 'Au', opts: ['Au', 'Ag', 'Fe', 'Cu']},
+                {q: 'How many bones in adult human?', a: '206', opts: ['206', '208', '204', '210']},
+                {q: 'What is the powerhouse of the cell?', a: 'Mitochondria', opts: ['Mitochondria', 'Nucleus', 'Ribosome', 'Golgi']},
+                {q: 'What is the closest star to Earth?', a: 'Sun', opts: ['Sun', 'Alpha Centauri', 'Sirius', 'Betelgeuse']},
+                {q: 'What is the study of fossils called?', a: 'Paleontology', opts: ['Paleontology', 'Archaeology', 'Geology', 'Biology']},
+                {q: 'What is the boiling point of water?', a: '100°C', opts: ['100°C', '90°C', '110°C', '95°C']},
+                {q: 'What is the most abundant gas in air?', a: 'Nitrogen', opts: ['Nitrogen', 'Oxygen', 'CO2', 'Argon']}
+            ],
+            'Geography': [
+                {q: 'What is the largest ocean?', a: 'Pacific', opts: ['Pacific', 'Atlantic', 'Indian', 'Arctic']},
+                {q: 'What is the capital of France?', a: 'Paris', opts: ['Paris', 'London', 'Berlin', 'Madrid']},
+                {q: 'Which country has the most people?', a: 'India', opts: ['India', 'China', 'USA', 'Russia']},
+                {q: 'What is the longest river?', a: 'Nile', opts: ['Nile', 'Amazon', 'Yangtze', 'Mississippi']},
+                {q: 'What continent is Egypt in?', a: 'Africa', opts: ['Africa', 'Asia', 'Europe', 'Australia']},
+                {q: 'What is the smallest country?', a: 'Vatican', opts: ['Vatican', 'Monaco', 'San Marino', 'Liechtenstein']},
+                {q: 'What is the largest desert?', a: 'Sahara', opts: ['Sahara', 'Arabian', 'Gobi', 'Antarctic']},
+                {q: 'What is the capital of Japan?', a: 'Tokyo', opts: ['Tokyo', 'Kyoto', 'Osaka', 'Nagoya']},
+                {q: 'What country has the most islands?', a: 'Sweden', opts: ['Sweden', 'Indonesia', 'Philippines', 'Norway']},
+                {q: 'What is the highest mountain?', a: 'Everest', opts: ['Everest', 'K2', 'Kangchenjunga', 'Lhotse']},
+                {q: 'What is the capital of Australia?', a: 'Canberra', opts: ['Canberra', 'Sydney', 'Melbourne', 'Brisbane']},
+                {q: 'What is the largest country by area?', a: 'Russia', opts: ['Russia', 'Canada', 'China', 'USA']},
+                {q: 'What is the capital of Germany?', a: 'Berlin', opts: ['Berlin', 'Munich', 'Hamburg', 'Frankfurt']},
+                {q: 'What river flows through London?', a: 'Thames', opts: ['Thames', 'Seine', 'Rhine', 'Danube']},
+                {q: 'What is the capital of Canada?', a: 'Ottawa', opts: ['Ottawa', 'Toronto', 'Vancouver', 'Montreal']}
+            ],
+            'History': [
+                {q: 'Who was the first US President?', a: 'Washington', opts: ['Washington', 'Lincoln', 'Jefferson', 'Adams']},
+                {q: 'What year did WWII end?', a: '1945', opts: ['1945', '1944', '1946', '1943']},
+                {q: 'Who discovered America?', a: 'Columbus', opts: ['Columbus', 'Magellan', 'Vespucci', 'Cook']},
+                {q: 'When was the Declaration signed?', a: '1776', opts: ['1776', '1775', '1777', '1778']},
+                {q: 'Who built the pyramids?', a: 'Egyptians', opts: ['Egyptians', 'Romans', 'Greeks', 'Mayans']},
+                {q: 'What year did Titanic sink?', a: '1912', opts: ['1912', '1911', '1913', '1910']},
+                {q: 'Who was the first man on moon?', a: 'Armstrong', opts: ['Armstrong', 'Aldrin', 'Collins', 'Glenn']},
+                {q: 'When did WWI start?', a: '1914', opts: ['1914', '1915', '1913', '1916']},
+                {q: 'Who painted the Mona Lisa?', a: 'Da Vinci', opts: ['Da Vinci', 'Michelangelo', 'Raphael', 'Van Gogh']},
+                {q: 'What empire built the Colosseum?', a: 'Roman', opts: ['Roman', 'Greek', 'Egyptian', 'Persian']},
+                {q: 'When did the Berlin Wall fall?', a: '1989', opts: ['1989', '1988', '1990', '1991']},
+                {q: 'Who wrote the Iliad?', a: 'Homer', opts: ['Homer', 'Virgil', 'Ovid', 'Sophocles']},
+                {q: 'What year was the internet invented?', a: '1969', opts: ['1969', '1970', '1980', '1990']},
+                {q: 'Who was the last Russian Tsar?', a: 'Nicholas II', opts: ['Nicholas II', 'Alexander III', 'Peter I', 'Catherine II']},
+                {q: 'When was the printing press invented?', a: '1440', opts: ['1440', '1450', '1430', '1460']}
+            ],
+            'Sports': [
+                {q: 'How long is a soccer match?', a: '90 min', opts: ['90 min', '60 min', '100 min', '80 min']},
+                {q: 'What sport uses a shuttlecock?', a: 'Badminton', opts: ['Badminton', 'Tennis', 'Squash', 'Racquetball']},
+                {q: 'How many players in basketball?', a: '5', opts: ['5', '6', '7', '4']},
+                {q: 'What is a hole in one in?', a: 'Golf', opts: ['Golf', 'Tennis', 'Baseball', 'Cricket']},
+                {q: 'How many players in soccer?', a: '11', opts: ['11', '10', '12', '9']},
+                {q: 'What sport is Wimbledon?', a: 'Tennis', opts: ['Tennis', 'Golf', 'Cricket', 'Polo']},
+                {q: 'How many rings in Olympics?', a: '5', opts: ['5', '6', '4', '7']},
+                {q: 'What is a touchdown in?', a: 'Football', opts: ['Football', 'Basketball', 'Soccer', 'Baseball']},
+                {q: 'How long is a marathon?', a: '26.2 miles', opts: ['26.2 miles', '24 miles', '28 miles', '25 miles']},
+                {q: 'What sport uses a puck?', a: 'Hockey', opts: ['Hockey', 'Cricket', 'Lacrosse', 'Polo']},
+                {q: 'How many players in volleyball?', a: '6', opts: ['6', '5', '7', '4']},
+                {q: 'What is the Tour de France?', a: 'Cycling', opts: ['Cycling', 'Running', 'Swimming', 'Skiing']},
+                {q: 'How many points for a touchdown?', a: '6', opts: ['6', '7', '5', '3']},
+                {q: 'What sport uses a wicket?', a: 'Cricket', opts: ['Cricket', 'Baseball', 'Tennis', 'Golf']},
+                {q: 'How many players in baseball?', a: '9', opts: ['9', '8', '10', '7']}
+            ],
+            'Movies': [
+                {q: 'Who directed Jurassic Park?', a: 'Spielberg', opts: ['Spielberg', 'Cameron', 'Nolan', 'Lucas']},
+                {q: 'What year was Star Wars released?', a: '1977', opts: ['1977', '1978', '1976', '1979']},
+                {q: 'Who played Jack in Titanic?', a: 'DiCaprio', opts: ['DiCaprio', 'Pitt', 'Cruise', 'Depp']},
+                {q: 'Who directed The Godfather?', a: 'Coppola', opts: ['Coppola', 'Scorsese', 'Tarantino', 'Spielberg']},
+                {q: 'What is the highest grossing film?', a: 'Avatar', opts: ['Avatar', 'Avengers', 'Titanic', 'Star Wars']},
+                {q: 'Who played Iron Man?', a: 'RDJ', opts: ['RDJ', 'Chris Evans', 'Chris Hemsworth', 'Mark Ruffalo']},
+                {q: 'Who directed Pulp Fiction?', a: 'Tarantino', opts: ['Tarantino', 'Scorsese', 'Coppola', 'Nolan']},
+                {q: 'What year was the first Oscar?', a: '1929', opts: ['1929', '1928', '1930', '1927']},
+                {q: 'Who played Joker in Dark Knight?', a: 'Ledger', opts: ['Ledger', 'Phoenix', 'Leto', 'Nicholson']},
+                {q: 'Who directed Avatar?', a: 'Cameron', opts: ['Cameron', 'Spielberg', 'Nolan', 'Jackson']},
+                {q: 'What is the most Oscar wins?', a: 'Ben-Hur', opts: ['Ben-Hur', 'Titanic', 'Lord of Rings', 'All tied at 11']},
+                {q: 'Who directed Jaws?', a: 'Spielberg', opts: ['Spielberg', 'Cameron', 'Lucas', 'Scott']},
+                {q: 'Who played Forrest Gump?', a: 'Hanks', opts: ['Hanks', 'Cruise', 'Travolta', 'Willis']},
+                {q: 'What year was Snow White released?', a: '1937', opts: ['1937', '1938', '1936', '1939']},
+                {q: 'Who directed Inception?', a: 'Nolan', opts: ['Nolan', 'Cameron', 'Spielberg', 'Scorsese']}
+            ],
+            'Music': [
+                {q: 'Who wrote Bohemian Rhapsody?', a: 'Queen', opts: ['Queen', 'Beatles', 'Pink Floyd', 'Led Zeppelin']},
+                {q: 'What instrument has 88 keys?', a: 'Piano', opts: ['Piano', 'Guitar', 'Violin', 'Drums']},
+                {q: 'Who is the King of Pop?', a: 'MJ', opts: ['MJ', 'Elvis', 'Prince', 'Bowie']},
+                {q: 'How many strings on a guitar?', a: '6', opts: ['6', '4', '8', '12']},
+                {q: 'What is a violin family instrument?', a: 'Cello', opts: ['Cello', 'Trumpet', 'Flute', 'Clarinet']},
+                {q: 'Who wrote Thriller?', a: 'MJ', opts: ['MJ', 'Prince', 'Madonna', 'Whitney']},
+                {q: 'What genre originated in Jamaica?', a: 'Reggae', opts: ['Reggae', 'Jazz', 'Blues', 'Rock']},
+                {q: 'How many beats in a bar?', a: '4', opts: ['4', '3', '2', '6']},
+                {q: 'Who is the Queen of Soul?', a: 'Franklin', opts: ['Franklin', 'Houston', 'Madonna', 'Carey']},
+                {q: 'What is a synthesizer?', a: 'Electronic keyboard', opts: ['Electronic keyboard', 'Guitar', 'Drum', 'Violin']},
+                {q: 'Who sang Like a Rolling Stone?', a: 'Dylan', opts: ['Dylan', 'Beatles', 'Stones', 'Who']},
+                {q: 'What is the most streamed song?', a: 'Blinding Lights', opts: ['Blinding Lights', 'Shape of You', 'Despacito', 'Uptown Funk']},
+                {q: 'Who composed The Four Seasons?', a: 'Vivaldi', opts: ['Vivaldi', 'Bach', 'Mozart', 'Beethoven']},
+                {q: 'What is a cymbal made of?', a: 'Bronze', opts: ['Bronze', 'Brass', 'Copper', 'Steel']},
+                {q: 'Who sang Purple Rain?', a: 'Prince', opts: ['Prince', 'MJ', 'Bowie', 'Queen']}
+            ],
+            'Literature': [
+                {q: 'Who wrote Romeo and Juliet?', a: 'Shakespeare', opts: ['Shakespeare', 'Dickens', 'Twain', 'Austen']},
+                {q: 'Who wrote 1984?', a: 'Orwell', opts: ['Orwell', 'Huxley', 'Bradbury', 'Atwood']},
+                {q: 'Who wrote The Great Gatsby?', a: 'Fitzgerald', opts: ['Fitzgerald', 'Hemingway', 'Faulkner', 'Steinbeck']},
+                {q: 'Who wrote Pride and Prejudice?', a: 'Austen', opts: ['Austen', 'Bronte', 'Eliot', 'Woolf']},
+                {q: 'Who wrote Moby Dick?', a: 'Melville', opts: ['Melville', 'Twain', 'London', 'Cooper']},
+                {q: 'Who wrote The Odyssey?', a: 'Homer', opts: ['Homer', 'Virgil', 'Dante', 'Sophocles']},
+                {q: 'Who wrote Crime and Punishment?', a: 'Dostoevsky', opts: ['Dostoevsky', 'Tolstoy', 'Chekhov', 'Gogol']},
+                {q: 'Who wrote Don Quixote?', a: 'Cervantes', opts: ['Cervantes', 'Dante', 'Boccaccio', 'Petrarch']},
+                {q: 'Who wrote The Catcher in the Rye?', a: 'Salinger', opts: ['Salinger', 'Hemingway', 'Fitzgerald', 'Steinbeck']},
+                {q: 'Who wrote War and Peace?', a: 'Tolstoy', opts: ['Tolstoy', 'Dostoevsky', 'Turgenev', 'Goncharov']},
+                {q: 'Who wrote Frankenstein?', a: 'Shelley', opts: ['Shelley', 'Stoker', 'Poe', 'Lovecraft']},
+                {q: 'Who wrote The Divine Comedy?', a: 'Dante', opts: ['Dante', 'Petrarch', 'Boccaccio', 'Machiavelli']},
+                {q: 'Who wrote Les Miserables?', a: 'Hugo', opts: ['Hugo', 'Balzac', 'Zola', 'Flaubert']},
+                {q: 'Who wrote The Hobbit?', a: 'Tolkien', opts: ['Tolkien', 'Lewis', 'Rowling', 'Martin']},
+                {q: 'Who wrote Jane Eyre?', a: 'Bronte', opts: ['Bronte', 'Austen', 'Eliot', 'Gaskell']}
+            ],
+            'Technology': [
+                {q: 'Who founded Apple?', a: 'Jobs', opts: ['Jobs', 'Gates', 'Zuckerberg', 'Musk']},
+                {q: 'What does CPU stand for?', a: 'Central Processing Unit', opts: ['Central Processing Unit', 'Computer Personal Unit', 'Central Program Unit', 'Computer Processing Unit']},
+                {q: 'What year was iPhone released?', a: '2007', opts: ['2007', '2008', '2006', '2009']},
+                {q: 'What does HTML stand for?', a: 'Hyper Text Markup Language', opts: ['Hyper Text Markup Language', 'High Tech Modern Language', 'Hyper Transfer Markup Language', 'Home Tool Markup Language']},
+                {q: 'Who founded Microsoft?', a: 'Gates', opts: ['Gates', 'Jobs', 'Allen', 'Ballmer']},
+                {q: 'What does HTTP stand for?', a: 'HyperText Transfer Protocol', opts: ['HyperText Transfer Protocol', 'High Tech Transfer Protocol', 'Hyper Text Transfer Program', 'Home Tool Transfer Protocol']},
+                {q: 'What is a URL?', a: 'Uniform Resource Locator', opts: ['Uniform Resource Locator', 'Universal Resource Locator', 'Uniform Resource Link', 'Universal Resource Link']},
+                {q: 'Who founded Amazon?', a: 'Bezos', opts: ['Bezos', 'Musk', 'Page', 'Brin']},
+                {q: 'What does GPU stand for?', a: 'Graphics Processing Unit', opts: ['Graphics Processing Unit', 'Graphics Personal Unit', 'General Purpose Unit', 'Game Processing Unit']},
+                {q: 'What year was the first iPhone?', a: '2007', opts: ['2007', '2008', '2006', '2005']},
+                {q: 'Who founded Facebook?', a: 'Zuckerberg', opts: ['Zuckerberg', 'Musk', 'Dorsey', 'Kalnick']},
+                {q: 'What does RAM stand for?', a: 'Random Access Memory', opts: ['Random Access Memory', 'Read Access Memory', 'Run Access Memory', 'Random Application Memory']},
+                {q: 'What is an OS?', a: 'Operating System', opts: ['Operating System', 'Open Source', 'Optical System', 'Output System']},
+                {q: 'Who founded Tesla?', a: 'Musk', opts: ['Musk', 'Eberhard', 'Tarpenning', 'Straubel']},
+                {q: 'What does AI stand for?', a: 'Artificial Intelligence', opts: ['Artificial Intelligence', 'Automated Intelligence', 'Advanced Intelligence', 'Applied Intelligence']}
+            ],
+            'Animals': [
+                {q: 'What is the largest mammal?', a: 'Blue Whale', opts: ['Blue Whale', 'Elephant', 'Giraffe', 'Hippo']},
+                {q: 'How many legs does a spider have?', a: '8', opts: ['8', '6', '10', '4']},
+                {q: 'What is the fastest land animal?', a: 'Cheetah', opts: ['Cheetah', 'Lion', 'Horse', 'Gazelle']},
+                {q: 'What is the largest bird?', a: 'Ostrich', opts: ['Ostrich', 'Eagle', 'Albatross', 'Emu']},
+                {q: 'How many hearts does an octopus have?', a: '3', opts: ['3', '1', '2', '4']},
+                {q: 'What is the tallest animal?', a: 'Giraffe', opts: ['Giraffe', 'Elephant', 'Hippo', 'Rhino']},
+                {q: 'What animal has the longest lifespan?', a: 'Tortoise', opts: ['Tortoise', 'Elephant', 'Whale', 'Parrot']},
+                {q: 'How many legs does a crab have?', a: '10', opts: ['10', '8', '6', '12']},
+                {q: 'What is the largest fish?', a: 'Whale Shark', opts: ['Whale Shark', 'Blue Whale', 'Giant Squid', 'Manta Ray']},
+                {q: 'What animal never sleeps?', a: 'Bullfrog', opts: ['Bullfrog', 'Dolphin', 'Shark', 'Ant']},
+                {q: 'How many stomachs does a cow have?', a: '4', opts: ['4', '1', '2', '3']},
+                {q: 'What is the fastest marine animal?', a: 'Sailfish', opts: ['Sailfish', 'Marlin', 'Dolphin', 'Shark']},
+                {q: 'What animal has the strongest bite?', a: 'Crocodile', opts: ['Crocodile', 'Shark', 'Hippo', 'Lion']},
+                {q: 'How many humps does a camel have?', a: '1 or 2', opts: ['1 or 2', '3', '0', '4']},
+                {q: 'What is the smallest mammal?', a: 'Bumblebee Bat', opts: ['Bumblebee Bat', 'Mouse', 'Shrew', 'Hamster']}
+            ],
+            'Food': [
+                {q: 'What is the main ingredient in guacamole?', a: 'Avocado', opts: ['Avocado', 'Tomato', 'Onion', 'Pepper']},
+                {q: 'What country invented pizza?', a: 'Italy', opts: ['Italy', 'USA', 'France', 'Spain']},
+                {q: 'What is sushi wrapped in?', a: 'Seaweed', opts: ['Seaweed', 'Rice paper', 'Bamboo', 'Leaf']},
+                {q: 'What spice is saffron?', a: 'Crocus', opts: ['Crocus', 'Pepper', 'Cinnamon', 'Nutmeg']},
+                {q: 'What is the most consumed beverage?', a: 'Water', opts: ['Water', 'Coffee', 'Tea', 'Soda']},
+                {q: 'What country invented pasta?', a: 'Italy', opts: ['Italy', 'China', 'Greece', 'Egypt']},
+                {q: 'What is the main ingredient in hummus?', a: 'Chickpeas', opts: ['Chickpeas', 'Lentils', 'Beans', 'Peas']},
+                {q: 'What is the most expensive spice?', a: 'Saffron', opts: ['Saffron', 'Vanilla', 'Cardamom', 'Cinnamon']},
+                {q: 'What country invented croissants?', a: 'Austria', opts: ['Austria', 'France', 'Italy', 'Switzerland']},
+                {q: 'What is the most popular fruit?', a: 'Tomato', opts: ['Tomato', 'Apple', 'Banana', 'Orange']},
+                {q: 'What country invented tacos?', a: 'Mexico', opts: ['Mexico', 'Spain', 'USA', 'Brazil']},
+                {q: 'What is the main ingredient in pesto?', a: 'Basil', opts: ['Basil', 'Parsley', 'Oregano', 'Thyme']},
+                {q: 'What country invented french fries?', a: 'Belgium', opts: ['Belgium', 'France', 'USA', 'Germany']},
+                {q: 'What is the most popular cheese?', a: 'Cheddar', opts: ['Cheddar', 'Mozzarella', 'Parmesan', 'Gouda']},
+                {q: 'What country invented donuts?', a: 'USA', opts: ['USA', 'Netherlands', 'Germany', 'France']}
+            ]
+        };
+        
+        function initQuizGame(gameName, variationNum) {
+            // Extract category from game name
+            let category = 'Science';
+            Object.keys(quizData).forEach(cat => {
+                if (gameName.includes(cat)) category = cat;
+            });
+            
+            // Shuffle questions based on variation number
+            quizQuestions = [...quizData[category]];
+            quizQuestions.sort(() => (variationNum * 7) % 2 - 0.5);
+            
+            // Shuffle options for each question
+            quizQuestions = quizQuestions.map(q => {
+                const opts = [...q.opts];
+                const correctIndex = opts.indexOf(q.a);
+                // Shuffle options
+                opts.sort(() => Math.random() - 0.5);
+                return {...q, opts, correctAnswer: q.a};
+            });
+            
+            quizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-total').textContent = quizQuestions.length;
+            showQuizQuestion();
+        }
+        
+        function showQuizQuestion() {
+            if (quizIndex >= quizQuestions.length) {
+                alert(`Quiz complete! Score: ${quizScore}/${quizQuestions.length}`);
+                return;
+            }
+            
+            const q = quizQuestions[quizIndex];
+            document.getElementById('quiz-question-num').textContent = quizIndex + 1;
+            document.getElementById('quiz-question').textContent = q.q;
+            document.getElementById('quiz-score').textContent = quizScore;
+            
+            const optionsDiv = document.getElementById('quiz-options');
+            optionsDiv.innerHTML = '';
+            q.opts.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.textContent = opt;
+                btn.onclick = () => selectQuizAnswer(i, q.correctAnswer, q.opts);
+                optionsDiv.appendChild(btn);
+            });
+        }
+        
+        function selectQuizAnswer(selected, correct, opts) {
+            const buttons = document.querySelectorAll('.quiz-option');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            if (opts[selected] === correct) {
+                buttons[selected].classList.add('correct');
+                quizScore++;
+            } else {
+                buttons[selected].classList.add('wrong');
+                buttons[opts.indexOf(correct)].classList.add('correct');
+            }
+            
+            document.getElementById('quiz-score').textContent = quizScore;
+        }
+        
+        function nextQuizQuestion() {
+            quizIndex++;
+            showQuizQuestion();
+        }
+        
+        // Word Scramble Variant
+        function initScrambleVariant(variationNum) {
+            const allWords = ['PYTHON', 'JAVASCRIPT', 'BROWSER', 'COMPUTER', 'KEYBOARD', 'PROGRAM', 'FUNCTION', 'VARIABLE', 'ARRAY', 'OBJECT', 'ALGORITHM', 'DATABASE', 'NETWORK', 'SERVER', 'CLIENT', 'BINARY', 'DECIMAL', 'HEXADE', 'OCTAL', 'LOGIC'];
+            const wordIndex = variationNum % allWords.length;
+            scrambleOriginal = allWords[wordIndex];
+            currentScramble = scrambleOriginal.split('').sort(() => Math.random() - 0.5).join('');
+            document.getElementById('scramble-word').textContent = currentScramble;
+            document.getElementById('scramble-input').value = '';
+            document.getElementById('scramble-result').textContent = '';
+            scrambleScoreVal = 0;
+            document.getElementById('scramble-score').textContent = scrambleScoreVal;
+        }
+        
+        // Math Quiz Variant
+        function initMathVariant(variationNum) {
+            mathScoreVal = 0;
+            mathStreakVal = 0;
+            document.getElementById('math-score').textContent = mathScoreVal;
+            document.getElementById('math-streak').textContent = mathStreakVal;
+            
+            // Different operations based on variation
+            const ops = ['+', '-', '*'];
+            const opIndex = variationNum % ops.length;
+            const op = ops[opIndex];
+            
+            let a, b;
+            const difficulty = 1 + (variationNum % 5) * 10;
+            
+            if (op === '+') {
+                a = Math.floor(Math.random() * difficulty) + 1;
+                b = Math.floor(Math.random() * difficulty) + 1;
+                mathAnswer = a + b;
+            } else if (op === '-') {
+                a = Math.floor(Math.random() * difficulty) + difficulty;
+                b = Math.floor(Math.random() * difficulty) + 1;
+                mathAnswer = a - b;
+            } else {
+                a = Math.floor(Math.random() * 12) + 1;
+                b = Math.floor(Math.random() * 12) + 1;
+                mathAnswer = a * b;
+            }
+            
+            document.getElementById('math-question').textContent = `${a} ${op} ${b} = ?`;
+            document.getElementById('math-input').value = '';
+        }
+        
+        // Memory Game Variant
+        function initMemoryVariant(variationNum) {
+            const emojiSets = [
+                ['🍎', '🍊', '🍋', '🍇', '🍓', '🍒', '🥝', '🍑'],
+                ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼'],
+                ['⚽', '🏀', '🏈', '⚾', '🎾', '🏐', '🏉', '🎱'],
+                ['🌸', '🌺', '🌻', '🌹', '🌷', '🌼', '🌲', '🌴'],
+                ['🚗', '🚕', '🚙', '🚌', '🚎', '🏎️', '🚓', '🚑']
+            ];
+            const setIndex = variationNum % emojiSets.length;
+            memoryEmojis.length = 0;
+            memoryEmojis.push(...emojiSets[setIndex]);
+            resetMemory();
+        }
+        
+        // Card Game Variant
+        function initCardVariant(variationNum) {
+            cardScore = 0;
+            document.getElementById('card-game-score').textContent = cardScore;
+            
+            const hand = document.getElementById('card-hand');
+            hand.innerHTML = '';
+            
+            // Different card counts based on variation
+            const cardCount = 3 + (variationNum % 5);
+            
+            for (let i = 0; i < cardCount; i++) {
+                const suit = suits[Math.floor(Math.random() * suits.length)];
+                const value = values[Math.floor(Math.random() * values.length)];
+                const isRed = suit === '♥' || suit === '♦';
+                
+                const card = document.createElement('div');
+                card.className = `playing-card ${isRed ? 'red' : 'black'}`;
+                card.innerHTML = `<span>${value}</span><span>${suit}</span>`;
+                const points = (values.indexOf(value) + 1) * 10;
+                card.onclick = () => {
+                    cardScore += points;
+                    document.getElementById('card-game-score').textContent = cardScore;
+                    card.style.transform = 'translateY(-20px)';
+                    setTimeout(() => card.style.transform = '', 200);
+                };
+                hand.appendChild(card);
+            }
+        }
+        
+        // Pattern Memory Variant
+        function initPatternVariant(variationNum) {
+            patternLevel = 1;
+            const gridSize = 3 + (variationNum % 3);
+            document.getElementById('pattern-level').textContent = patternLevel;
+            renderPatternGrid(gridSize);
+        }
+        
+        // Number Sequence Variant
+        function initSequenceVariant(variationNum) {
+            seqScore = 0;
+            document.getElementById('sequence-score').textContent = seqScore;
+            
+            // Different sequence types based on variation
+            const seqType = variationNum % 4;
+            const start = Math.floor(Math.random() * 10) + 1;
+            let step = Math.floor(Math.random() * 5) + 1;
+            const length = 4 + (variationNum % 3);
+            
+            let seq = [];
+            if (seqType === 0) {
+                // Arithmetic progression
+                for (let i = 0; i < length; i++) {
+                    seq.push(start + step * i);
+                }
+                seqAnswer = seq[length - 1] + step;
+            } else if (seqType === 1) {
+                // Geometric progression
+                for (let i = 0; i < length; i++) {
+                    seq.push(start * Math.pow(step, i));
+                }
+                seqAnswer = seq[length - 1] * step;
+            } else if (seqType === 2) {
+                // Fibonacci-like
+                seq = [start, start + step];
+                for (let i = 2; i < length; i++) {
+                    seq.push(seq[i-1] + seq[i-2]);
+                }
+                seqAnswer = seq[length - 1] + seq[length - 2];
+            } else {
+                // Squares
+                for (let i = 0; i < length; i++) {
+                    seq.push((start + i) ** 2);
+                }
+                seqAnswer = (start + length) ** 2;
+            }
+            
+            document.getElementById('sequence-display').textContent = seq.join(', ') + ', ?';
+            document.getElementById('sequence-input').value = '';
+        }
+        
+        // Chase Game Variant
+        function initChaseVariant(variationNum) {
+            chaseScore = 0;
+            document.getElementById('chase-score').textContent = chaseScore;
+            playerPos = {x: 250, y: 200};
+            targetPos = {x: Math.random() * 400 + 50, y: Math.random() * 300 + 50};
+            
+            // Different speeds based on variation
+            window.chaseSpeed = 2 + (variationNum % 5);
+            window.chaseMoveFreq = 0.01 + (variationNum % 5) * 0.01;
+        }
+        
+        // Falling Objects Variant
+        function initFallingVariant(variationNum) {
+            fallingScore = 0;
+            document.getElementById('falling-score').textContent = fallingScore;
+            fallingObjects = [];
+            catcherX = 250;
+            
+            // Different spawn rates and speeds based on variation
+            window.fallingSpawnRate = 0.02 + (variationNum % 5) * 0.01;
+            window.fallingSpeedMult = 1 + (variationNum % 3) * 0.5;
+        }
+        
+        // Card Game Implementation
+        let cardScore = 0;
+        const suits = ['♠', '♥', '♦', '♣'];
+        const values = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        
+        function initCardGame() {
+            cardScore = 0;
+            document.getElementById('card-game-score').textContent = cardScore;
+            dealCards();
+        }
+        
+        function dealCards() {
+            const hand = document.getElementById('card-hand');
+            hand.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                const suit = suits[Math.floor(Math.random() * suits.length)];
+                const value = values[Math.floor(Math.random() * values.length)];
+                const isRed = suit === '♥' || suit === '♦';
+                
+                const card = document.createElement('div');
+                card.className = `playing-card ${isRed ? 'red' : 'black'}`;
+                card.innerHTML = `<span>${value}</span><span>${suit}</span>`;
+                card.onclick = () => {
+                    cardScore += 10;
+                    document.getElementById('card-game-score').textContent = cardScore;
+                    card.style.transform = 'translateY(-20px)';
+                    setTimeout(() => card.style.transform = '', 200);
+                };
+                hand.appendChild(card);
+            }
+        }
+        
+        function playCardGame() {
+            dealCards();
+        }
+        
+        // Pattern Memory Implementation
+        let patternLevel = 1;
+        let patternSequence = [];
+        let playerPattern = [];
+        let patternCanClick = false;
+        let patternTimeout;
+        
+        function initPatternMemoryGame() {
+            patternLevel = 1;
+            document.getElementById('pattern-level').textContent = patternLevel;
+            renderPatternGrid(4);
+        }
+        
+        function renderPatternGrid(size) {
+            const grid = document.getElementById('pattern-grid');
+            grid.style.gridTemplateColumns = `repeat(${size}, 50px)`;
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < size * size; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'pattern-cell';
+                cell.dataset.index = i;
+                cell.onclick = () => patternClick(i);
+                grid.appendChild(cell);
+            }
+        }
+        
+        function startPatternMemory() {
+            const size = 4;
+            const cells = document.querySelectorAll('.pattern-cell');
+            patternSequence = [];
+            playerPattern = [];
+            patternCanClick = false;
+            
+            const patternLength = Math.min(patternLevel + 2, size * size);
+            for (let i = 0; i < patternLength; i++) {
+                patternSequence.push(Math.floor(Math.random() * size * size));
+            }
+            
+            let i = 0;
+            function showNext() {
+                if (i < patternSequence.length) {
+                    cells[patternSequence[i]].classList.add('active');
+                    setTimeout(() => {
+                        cells[patternSequence[i]].classList.remove('active');
+                        i++;
+                        patternTimeout = setTimeout(showNext, 300);
+                    }, 500);
+                } else {
+                    patternCanClick = true;
+                }
+            }
+            patternTimeout = setTimeout(showNext, 500);
+        }
+        
+        function patternClick(index) {
+            if (!patternCanClick) return;
+            
+            const cells = document.querySelectorAll('.pattern-cell');
+            cells[index].classList.add('active');
+            setTimeout(() => cells[index].classList.remove('active'), 200);
+            
+            playerPattern.push(index);
+            
+            if (playerPattern[playerPattern.length - 1] !== patternSequence[playerPattern.length - 1]) {
+                patternCanClick = false;
+                clearTimeout(patternTimeout);
+                alert('Wrong! Game Over');
+                return;
+            }
+            
+            if (playerPattern.length === patternSequence.length) {
+                patternLevel++;
+                document.getElementById('pattern-level').textContent = patternLevel;
+                patternCanClick = false;
+                setTimeout(startPatternMemory, 1000);
+            }
+        }
+        
+        // Number Sequence Implementation
+        let seqAnswer = 0;
+        let seqScore = 0;
+        
+        function initNumberSequenceGame() {
+            seqScore = 0;
+            document.getElementById('sequence-score').textContent = seqScore;
+            generateSequence();
+        }
+        
+        function generateSequence() {
+            const start = Math.floor(Math.random() * 10) + 1;
+            const step = Math.floor(Math.random() * 5) + 1;
+            const length = 4;
+            
+            let seq = [];
+            for (let i = 0; i < length; i++) {
+                seq.push(start + step * i);
+            }
+            
+            seqAnswer = seq[length - 1] + step;
+            document.getElementById('sequence-display').textContent = seq.join(', ') + ', ?';
+            document.getElementById('sequence-input').value = '';
+        }
+        
+        function checkSequence() {
+            const guess = parseInt(document.getElementById('sequence-input').value);
+            if (guess === seqAnswer) {
+                seqScore++;
+                document.getElementById('sequence-score').textContent = seqScore;
+                generateSequence();
+            } else {
+                alert('Wrong! The answer was ' + seqAnswer);
+            }
+        }
+        
+        function nextSequence() {
+            generateSequence();
+        }
+        
+        // Chase Game Implementation
+        let chaseInterval;
+        let chaseScore = 0;
+        let playerPos = {x: 250, y: 200};
+        let targetPos = {x: 100, y: 100};
+        
+        function initChaseGame() {
+            chaseScore = 0;
+            document.getElementById('chase-score').textContent = chaseScore;
+            playerPos = {x: 250, y: 200};
+            targetPos = {x: Math.random() * 400 + 50, y: Math.random() * 300 + 50};
+        }
+        
+        function startChase() {
+            if (chaseInterval) clearInterval(chaseInterval);
+            initChaseGame();
+            chaseInterval = setInterval(chaseLoop, 16);
+        }
+        
+        function chaseLoop() {
+            const canvas = document.getElementById('chase-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw target
+            ctx.fillStyle = '#4caf50';
+            ctx.beginPath();
+            ctx.arc(targetPos.x, targetPos.y, 20, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw player
+            ctx.fillStyle = '#667eea';
+            ctx.beginPath();
+            ctx.arc(playerPos.x, playerPos.y, 15, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Move target randomly based on variant
+            const moveFreq = window.chaseMoveFreq || 0.02;
+            if (Math.random() < moveFreq) {
+                targetPos.x = Math.random() * 400 + 50;
+                targetPos.y = Math.random() * 300 + 50;
+            }
+            
+            // Check collision
+            const dist = Math.sqrt((playerPos.x - targetPos.x) ** 2 + (playerPos.y - targetPos.y) ** 2);
+            if (dist < 35) {
+                chaseScore += 10;
+                document.getElementById('chase-score').textContent = chaseScore;
+                targetPos.x = Math.random() * 400 + 50;
+                targetPos.y = Math.random() * 300 + 50;
+            }
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            const activeGame = document.querySelector('.game-area.active');
+            if (!activeGame || activeGame.id !== 'chase-game') return;
+            const speed = 10;
+            if (e.key === 'ArrowUp') playerPos.y = Math.max(15, playerPos.y - speed);
+            if (e.key === 'ArrowDown') playerPos.y = Math.min(385, playerPos.y + speed);
+            if (e.key === 'ArrowLeft') playerPos.x = Math.max(15, playerPos.x - speed);
+            if (e.key === 'ArrowRight') playerPos.x = Math.min(485, playerPos.x + speed);
+        });
+        
+        // Falling Objects Game Implementation
+        let fallingInterval;
+        let fallingScore = 0;
+        let fallingObjects = [];
+        let catcherX = 250;
+        
+        function initFallingGame() {
+            fallingScore = 0;
+            document.getElementById('falling-score').textContent = fallingScore;
+            fallingObjects = [];
+            catcherX = 250;
+        }
+        
+        function startFalling() {
+            if (fallingInterval) clearInterval(fallingInterval);
+            initFallingGame();
+            fallingInterval = setInterval(fallingLoop, 16);
+        }
+        
+        function fallingLoop() {
+            const canvas = document.getElementById('falling-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Spawn new objects based on variant
+            const spawnRate = window.fallingSpawnRate || 0.02;
+            const speedMult = window.fallingSpeedMult || 1;
+            
+            if (Math.random() < spawnRate) {
+                fallingObjects.push({
+                    x: Math.random() * 450 + 25,
+                    y: 0,
+                    size: 15 + Math.random() * 10,
+                    speed: (2 + Math.random() * 3) * speedMult
+                });
+            }
+            
+            // Update and draw objects
+            fallingObjects = fallingObjects.filter(obj => {
+                obj.y += obj.speed;
+                
+                ctx.fillStyle = '#f44336';
+                ctx.beginPath();
+                ctx.arc(obj.x, obj.y, obj.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Check collision with catcher
+                if (obj.y > 350 && obj.y < 380 && Math.abs(obj.x - catcherX) < 40) {
+                    fallingScore += 10;
+                    document.getElementById('falling-score').textContent = fallingScore;
+                    return false;
+                }
+                
+                return obj.y < 400;
+            });
+            
+            // Draw catcher
+            ctx.fillStyle = '#667eea';
+            ctx.fillRect(catcherX - 40, 360, 80, 20);
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            const activeGame = document.querySelector('.game-area.active');
+            if (!activeGame || activeGame.id !== 'falling-game') return;
+            if (e.key === 'ArrowLeft') catcherX = Math.max(40, catcherX - 15);
+            if (e.key === 'ArrowRight') catcherX = Math.min(460, catcherX + 15);
+        });
+    </script>
+    
+    <script>
+        // Show feedback popup on page load
+        window.onload = function() {
+            setTimeout(() => {
+                alert('Please leave feedback in my GitHub account so I can solve it!');
+            }, 500);
+        };
+    </script>
+</body>
+</html>
